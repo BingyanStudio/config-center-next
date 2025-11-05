@@ -1,0 +1,23 @@
+package model
+
+import (
+	"github.com/pkg/errors"
+
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+)
+
+var db *gorm.DB
+
+func InitDB(dsn string) (err error) {
+	db, err = gorm.Open(postgres.Open(dsn))
+	if err != nil {
+		return errors.Wrap(err, "fail to connect db")
+	}
+
+	err = db.AutoMigrate(&Application{}, &Version{}, &Config{})
+	if err != nil {
+		return errors.Wrap(err, "fail to migrate db")
+	}
+	return nil
+}
