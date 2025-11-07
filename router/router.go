@@ -1,0 +1,37 @@
+package router
+
+import (
+	"github.com/BingyanStudio/config-center-next/controller"
+	"github.com/labstack/echo/v4"
+)
+
+func InitRouter(e *echo.Echo) {
+	clientGroup := e.Group("/:app_name")
+	clientGroup.GET("", controller.ClientGetConfigs)
+	clientGroup.GET("/:config_name", controller.ClientGetConfig)
+	clientGroup.GET("/:config_name/raw", controller.ClientGetConfigRaw)
+
+	// adminGroup := e.Group("/admin")
+	// adminGroup.POST("/login", controller.AdminLogin)
+
+	// applicationGroup := adminGroup.Group("/applications")
+	// applicationGroup.GET("", controller.GetApplications)
+	// applicationGroup.POST("", controller.CreateApplication)
+	// applicationGroup.GET("/:app_name", controller.GetApplication)
+	// applicationGroup.PUT("/:app_name", controller.UpdateApplication)
+	// applicationGroup.DELETE("/:app_name", controller.DeleteAppication)
+
+	// versionGroup := applicationGroup.Group("/:app_name/versions")
+	// versionGroup.GET("", controller.GetVersions)
+	// versionGroup.POST("", controller.CreateVersion)
+	// versionGroup.GET("/:version_number", controller.GetVersion)
+	// versionGroup.PUT("/:version_number", controller.UpdateVersion)
+	// versionGroup.DELETE("/:version_number", controller.DeleteVersion)
+
+	// configGroup := versionGroup.Group("/:version_number/configs")
+	// configGroup.GET("", controller.GetConfigs)
+	// configGroup.POST("", controller.CreateConfig)
+	// configGroup.GET("/:config_name", controller.GetConfig)
+	// configGroup.PUT("/:config_name", controller.UpdateConfig)
+	// configGroup.DELETE("/:config_name", controller.DeleteConfig)
+}
