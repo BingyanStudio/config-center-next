@@ -3,8 +3,8 @@ package controller
 import (
 	"github.com/BingyanStudio/config-center-next/controller/param"
 	"github.com/BingyanStudio/config-center-next/model"
+	"github.com/go-playground/errors/v5"
 	"github.com/labstack/echo/v4"
-	"github.com/pkg/errors"
 	"gorm.io/gorm"
 )
 

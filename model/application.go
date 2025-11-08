@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/pkg/errors"
+	"github.com/go-playground/errors/v5"
 	"gorm.io/gorm"
 )
 

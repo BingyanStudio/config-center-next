@@ -1,7 +1,7 @@
 package model
 
 import (
-	"github.com/pkg/errors"
+	"github.com/go-playground/errors/v5"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
