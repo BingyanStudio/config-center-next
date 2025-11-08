@@ -2,17 +2,28 @@ package model
 
 import (
 	"context"
+	"time"
 
 	"github.com/pkg/errors"
 	"gorm.io/gorm"
 )
 
 type Application struct {
-	gorm.Model
+	ID                   uint      `json:"-" gorm:"primarykey"`
+	CreatedAt            time.Time `json:"created_at"`
+	UpdatedAt            time.Time `json:"updated_at"`
+	Name                 string    `json:"name" gorm:"unique"`
+	CurrentVersionNumber uint      `json:"current_version_number"`
+	Comment              string    `json:"comment"`
+	Versions             []Version `json:"versions"`
+}
 
-	Name                 string
-	CurrentVersionNumber uint
-	Versions             []Version
+func GetApplications(ctx context.Context) ([]Application, error) {
+	apps, err := gorm.G[Application](db).Find(ctx)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to get application")
+	}
+	return apps, err
 }
 
 func GetApplication(ctx context.Context, name string) (*Application, error) {
@@ -24,4 +35,27 @@ func GetApplication(ctx context.Context, name string) (*Application, error) {
 		return nil, errors.Wrap(err, "failed to get application")
 	}
 	return &app, err
+}
+
+func CreateApplication(ctx context.Context, app *Application) error {
+	if err := db.Transaction(func(tx *gorm.DB) error {
+		app.CurrentVersionNumber = 1
+		if err := gorm.G[Application](db).Create(ctx, app); err != nil {
+			return errors.Wrap(err, "failed to create application record")
+		}
+
+		version := &Version{
+			ApplicationID: app.ID,
+			VersionNumber: 1,
+		}
+		if err := gorm.G[Version](db).Create(ctx, version); err != nil {
+			return errors.Wrap(err, "failed to create version record")
+		}
+
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "failed to create application")
+	}
+
+	return nil
 }

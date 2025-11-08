@@ -10,7 +10,7 @@ import (
 var db *gorm.DB
 
 func InitDB(dsn string) (err error) {
-	db, err = gorm.Open(postgres.Open(dsn))
+	db, err = gorm.Open(postgres.Open(dsn), &gorm.Config{TranslateError: true})
 	if err != nil {
 		return errors.Wrap(err, "fail to connect db")
 	}
