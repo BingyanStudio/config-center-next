@@ -2,18 +2,20 @@ package model
 
 import (
 	"context"
+	"time"
 
 	"github.com/go-playground/errors/v5"
 	"gorm.io/gorm"
 )
 
 type Version struct {
-	gorm.Model
-	ApplicationID uint
-
-	VersionNumber uint
-	Comment       string
-	Configs       []Config
+	ID            uint      `json:"-" gorm:"primarykey"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
+	ApplicationID uint      `json:"-"`
+	VersionNumber uint      `json:"version_number"`
+	Comment       string    `json:"comment"`
+	Configs       []Config  // for association only, never read or written
 }
 
 func GetVersion(ctx context.Context, applicationID uint, versionNumber uint) (*Version, error) {

@@ -15,7 +15,7 @@ type Application struct {
 	Name                 string    `json:"name" gorm:"unique"`
 	CurrentVersionNumber uint      `json:"current_version_number"`
 	Comment              string    `json:"comment"`
-	Versions             []Version `json:"versions"`
+	Versions             []Version // for association only, never read or written
 }
 
 func GetApplications(ctx context.Context) ([]Application, error) {

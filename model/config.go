@@ -2,18 +2,20 @@ package model
 
 import (
 	"context"
+	"time"
 
 	"github.com/go-playground/errors/v5"
 	"gorm.io/gorm"
 )
 
 type Config struct {
-	gorm.Model
-	VersionID uint
-
-	Name    string
-	Value   string
-	Comment string
+	ID        uint      `json:"-" gorm:"primarykey"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	VersionID uint      `json:"-"`
+	Name      string    `json:"name"`
+	Value     string    `json:"value"`
+	Comment   string    `json:"comment"`
 }
 
 func GetConfigs(ctx context.Context, versionID uint) ([]Config, error) {
