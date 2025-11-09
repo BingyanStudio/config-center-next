@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/BingyanStudio/config-center-next/utils"
 	"github.com/go-playground/errors/v5"
 	"gorm.io/gorm"
 )
@@ -13,9 +14,9 @@ type Application struct {
 	CreatedAt            time.Time `json:"created_at"`
 	UpdatedAt            time.Time `json:"updated_at"`
 	Name                 string    `json:"name" gorm:"unique"`
-	CurrentVersionNumber uint      `json:"current_version_number"`
-	Comment              string    `json:"comment"`
-	Versions             []Version // for association only, never read or written
+	CurrentVersionNumber *uint     `json:"current_version_number"`
+	Comment              *string   `json:"comment"`
+	Versions             []Version `gorm:"constraint:OnDelete:CASCADE;"` // for association only, never read or written
 }
 
 func GetApplications(ctx context.Context) ([]Application, error) {
@@ -36,7 +37,7 @@ func GetApplication(ctx context.Context, name string) (*Application, error) {
 
 func CreateApplication(ctx context.Context, app *Application) error {
 	if err := db.Transaction(func(tx *gorm.DB) error {
-		app.CurrentVersionNumber = 1
+		app.CurrentVersionNumber = utils.Uintp(1)
 		if err := gorm.G[Application](db).Create(ctx, app); err != nil {
 			return errors.Wrap(err, "failed to create application record")
 		}
@@ -52,6 +53,24 @@ func CreateApplication(ctx context.Context, app *Application) error {
 		return nil
 	}); err != nil {
 		return errors.Wrap(err, "failed to create application")
+	}
+
+	return nil
+}
+
+func UpdateApplication(ctx context.Context, name string, app *Application) error {
+	_, err := gorm.G[Application](db).Where("name = ?", name).Updates(ctx, *app)
+	if err != nil {
+		return errors.Wrap(err, "failed to update application")
+	}
+
+	return nil
+}
+
+func DeleteApplication(ctx context.Context, name string) error {
+	_, err := gorm.G[Application](db).Where("name = ?", name).Delete(ctx)
+	if err != nil {
+		return errors.Wrap(err, "failed to delete application")
 	}
 
 	return nil
