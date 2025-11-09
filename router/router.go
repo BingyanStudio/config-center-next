@@ -2,10 +2,14 @@ package router
 
 import (
 	"github.com/BingyanStudio/config-center-next/controller"
+	"github.com/BingyanStudio/config-center-next/controller/param"
+	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v4"
 )
 
 func InitRouter(e *echo.Echo) {
+	e.Validator = &param.Validator{V: validator.New()}
+
 	clientGroup := e.Group("/:app_name")
 	clientGroup.GET("", controller.ClientGetConfigs)
 	clientGroup.GET("/:config_name", controller.ClientGetConfig)
