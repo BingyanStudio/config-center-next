@@ -28,9 +28,6 @@ func GetConfigs(ctx context.Context, versionID uint) ([]Config, error) {
 
 func GetConfig(ctx context.Context, versionID uint, name string) (*Config, error) {
 	config, err := gorm.G[Config](db).Where("version_id = ? AND name = ?", versionID, name).First(ctx)
-	if err == gorm.ErrRecordNotFound {
-		return nil, nil
-	}
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get config")
 	}

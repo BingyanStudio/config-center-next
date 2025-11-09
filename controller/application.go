@@ -40,11 +40,12 @@ func CreateApplication(c echo.Context) error {
 func GetApplication(c echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplication(c.Request().Context(), appName)
-	if app == nil {
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", nil)
 	}
+
 	return param.Ok(c, app)
 }

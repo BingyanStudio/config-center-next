@@ -28,9 +28,6 @@ func GetApplications(ctx context.Context) ([]Application, error) {
 
 func GetApplication(ctx context.Context, name string) (*Application, error) {
 	app, err := gorm.G[Application](db).Where("name = ?", name).First(ctx)
-	if err == gorm.ErrRecordNotFound {
-		return nil, nil
-	}
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get application")
 	}
