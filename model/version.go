@@ -15,7 +15,7 @@ type Version struct {
 	ApplicationID uint      `json:"-"`
 	Name          string    `json:"name"`
 	Comment       string    `json:"comment"`
-	Configs       []Config  `gorm:"constraint:OnDelete:CASCADE;"` // for association only, never read or written
+	Configs       []Config  `json:"-" gorm:"constraint:OnDelete:CASCADE;"` // for association only, never read or written
 }
 
 func GetVersion(ctx context.Context, applicationID uint, name string) (*Version, error) {
