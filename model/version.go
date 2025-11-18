@@ -13,13 +13,13 @@ type Version struct {
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 	ApplicationID uint      `json:"-"`
-	VersionNumber uint      `json:"version_number"`
+	Name          string    `json:"name"`
 	Comment       string    `json:"comment"`
 	Configs       []Config  `gorm:"constraint:OnDelete:CASCADE;"` // for association only, never read or written
 }
 
-func GetVersion(ctx context.Context, applicationID uint, versionNumber uint) (*Version, error) {
-	version, err := gorm.G[Version](db).Where("application_id = ? AND version_number = ?", applicationID, versionNumber).First(ctx)
+func GetVersion(ctx context.Context, applicationID uint, name string) (*Version, error) {
+	version, err := gorm.G[Version](db).Where("application_id = ? AND name = ?", applicationID, name).First(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get version")
 	}

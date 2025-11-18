@@ -27,8 +27,9 @@ func CreateApplication(c echo.Context) error {
 	}
 
 	app := &model.Application{
-		Name:    req.Name,
-		Comment: &req.Comment,
+		Name:               req.Name,
+		CurrentVersionName: &req.CurrentVersionName,
+		Comment:            &req.Comment,
 	}
 	err := model.CreateApplication(c.Request().Context(), app)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
@@ -73,9 +74,9 @@ func UpdateApplication(c echo.Context) error {
 	}
 
 	app := &model.Application{
-		Name:                 req.Name,
-		CurrentVersionNumber: req.CurrentVersionNumber,
-		Comment:              req.Comment,
+		Name:               req.Name,
+		CurrentVersionName: req.CurrentVersionName,
+		Comment:            req.Comment,
 	}
 	err = model.UpdateApplication(c.Request().Context(), appName, app)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
