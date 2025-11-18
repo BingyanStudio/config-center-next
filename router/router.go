@@ -25,12 +25,12 @@ func InitRouter(e *echo.Echo) {
 	applicationGroup.PUT("/:app_name", controller.UpdateApplication)
 	applicationGroup.DELETE("/:app_name", controller.DeleteApplication)
 
-	// versionGroup := applicationGroup.Group("/:app_name/versions")
-	// versionGroup.GET("", controller.GetVersions)
-	// versionGroup.POST("", controller.CreateVersion)
-	// versionGroup.GET("/:version_number", controller.GetVersion)
-	// versionGroup.PUT("/:version_number", controller.UpdateVersion)
-	// versionGroup.DELETE("/:version_number", controller.DeleteVersion)
+	versionGroup := applicationGroup.Group("/:app_name/versions")
+	versionGroup.GET("", controller.GetVersions)
+	versionGroup.POST("", controller.CreateVersion)
+	versionGroup.GET("/:version_name", controller.GetVersion)
+	versionGroup.PUT("/:version_name", controller.UpdateVersion)
+	versionGroup.DELETE("/:version_name", controller.DeleteVersion)
 
 	// configGroup := versionGroup.Group("/:version_number/configs")
 	// configGroup.GET("", controller.GetConfigs)
