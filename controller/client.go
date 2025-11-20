@@ -90,5 +90,5 @@ func ClientGetConfigRaw(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	return c.String(200, config.Value)
+	return c.String(200, *config.Value)
 }

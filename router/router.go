@@ -32,10 +32,10 @@ func InitRouter(e *echo.Echo) {
 	versionGroup.PUT("/:version_name", controller.UpdateVersion)
 	versionGroup.DELETE("/:version_name", controller.DeleteVersion)
 
-	// configGroup := versionGroup.Group("/:version_number/configs")
-	// configGroup.GET("", controller.GetConfigs)
-	// configGroup.POST("", controller.CreateConfig)
-	// configGroup.GET("/:config_name", controller.GetConfig)
-	// configGroup.PUT("/:config_name", controller.UpdateConfig)
-	// configGroup.DELETE("/:config_name", controller.DeleteConfig)
+	configGroup := versionGroup.Group("/:version_name/configs")
+	configGroup.GET("", controller.GetConfigs)
+	configGroup.POST("", controller.CreateConfig)
+	configGroup.GET("/:config_name", controller.GetConfig)
+	configGroup.PUT("/:config_name", controller.UpdateConfig)
+	configGroup.DELETE("/:config_name", controller.DeleteConfig)
 }
