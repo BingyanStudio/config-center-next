@@ -12,7 +12,7 @@ func GetConfigs(c echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplication(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not found", nil)
+		return param.Error(c, 404, "application not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -21,7 +21,7 @@ func GetConfigs(c echo.Context) error {
 	versionName := c.Param("version_name")
 	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "version not found", nil)
+		return param.Error(c, 404, "version not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -47,7 +47,7 @@ func CreateConfig(c echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplication(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not found", nil)
+		return param.Error(c, 404, "application not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -56,7 +56,7 @@ func CreateConfig(c echo.Context) error {
 	versionName := c.Param("version_name")
 	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "version not found", nil)
+		return param.Error(c, 404, "version not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -88,7 +88,7 @@ func GetConfig(c echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplication(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not found", nil)
+		return param.Error(c, 404, "application not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -97,7 +97,7 @@ func GetConfig(c echo.Context) error {
 	versionName := c.Param("version_name")
 	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "version not found", nil)
+		return param.Error(c, 404, "version not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -106,7 +106,7 @@ func GetConfig(c echo.Context) error {
 	configName := c.Param("config_name")
 	config, err := model.GetConfig(c.Request().Context(), version.ID, configName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "config not found", nil)
+		return param.Error(c, 404, "config not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -127,7 +127,7 @@ func UpdateConfig(c echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplication(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not found", nil)
+		return param.Error(c, 404, "application not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -136,7 +136,7 @@ func UpdateConfig(c echo.Context) error {
 	versionName := c.Param("version_name")
 	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "version not found", nil)
+		return param.Error(c, 404, "version not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -145,7 +145,7 @@ func UpdateConfig(c echo.Context) error {
 	configName := c.Param("config_name")
 	config, err := model.GetConfig(c.Request().Context(), version.ID, configName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "config not found", nil)
+		return param.Error(c, 404, "config not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -155,7 +155,7 @@ func UpdateConfig(c echo.Context) error {
 	if req.Name != "" && req.Name != config.Name {
 		_, err := model.GetConfig(c.Request().Context(), version.ID, req.Name)
 		if err == nil {
-			return param.Error(c, 409, "config already exists", nil)
+			return param.Error(c, 409, "config already exist", nil)
 		}
 		if errors.Cause(err) != gorm.ErrRecordNotFound {
 			return param.Error(c, 500, "", err)
@@ -179,7 +179,7 @@ func DeleteConfig(c echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplication(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not found", nil)
+		return param.Error(c, 404, "application not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -188,7 +188,7 @@ func DeleteConfig(c echo.Context) error {
 	versionName := c.Param("version_name")
 	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "version not found", nil)
+		return param.Error(c, 404, "version not exist", nil)
 	}
 	if err != nil {
 		return param.Error(c, 500, "", err)

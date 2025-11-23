@@ -74,7 +74,7 @@ func GetApplication(c echo.Context) error {
 		return param.Error(c, 404, "application not exist", nil)
 	}
 	if err != nil {
-		return param.Error(c, 500, "", nil)
+		return param.Error(c, 500, "", err)
 	}
 
 	return param.Ok(c, app)
@@ -95,7 +95,7 @@ func UpdateApplication(c echo.Context) error {
 		return param.Error(c, 404, "application not exist", nil)
 	}
 	if err != nil {
-		return param.Error(c, 500, "", nil)
+		return param.Error(c, 500, "", err)
 	}
 
 	newApp := &model.Application{
@@ -108,7 +108,7 @@ func UpdateApplication(c echo.Context) error {
 			return param.Error(c, 404, "version not exist", nil)
 		}
 		if err != nil {
-			return param.Error(c, 500, "", nil)
+			return param.Error(c, 500, "", err)
 		}
 
 		if app.CurrentVersionID == nil || version.ID != *app.CurrentVersionID {
