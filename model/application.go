@@ -9,13 +9,13 @@ import (
 )
 
 type Application struct {
-	ID                 uint      `json:"-" gorm:"primarykey"`
-	CreatedAt          time.Time `json:"created_at"`
-	UpdatedAt          time.Time `json:"updated_at"`
-	Name               string    `json:"name" gorm:"unique"`
-	CurrentVersionName *string   `json:"current_version_name"`
-	Comment            *string   `json:"comment"`
-	Versions           []Version `json:"-" gorm:"constraint:OnDelete:CASCADE;"` // for association only, never read or written
+	ID               uint `gorm:"primarykey"`
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	Name             string `gorm:"unique"`
+	CurrentVersionID *uint
+	Comment          *string
+	Versions         []Version `gorm:"constraint:OnDelete:CASCADE;"` // for association only, never read or written
 }
 
 func GetApplications(ctx context.Context) ([]Application, error) {
@@ -34,23 +34,27 @@ func GetApplication(ctx context.Context, name string) (*Application, error) {
 	return &app, err
 }
 
-func CreateApplication(ctx context.Context, app *Application) error {
+func CreateApplicationWithDefaultVersion(ctx context.Context, app *Application, defaultVersionName string) error {
 	if err := db.Transaction(func(tx *gorm.DB) error {
-		if err := gorm.G[Application](db).Create(ctx, app); err != nil {
+		if err := gorm.G[Application](tx).Create(ctx, app); err != nil {
 			return errors.Wrap(err, "failed to create application record")
 		}
 
 		version := &Version{
 			ApplicationID: app.ID,
-			Name:          *app.CurrentVersionName,
+			Name:          defaultVersionName,
 		}
-		if err := gorm.G[Version](db).Create(ctx, version); err != nil {
+		if err := gorm.G[Version](tx).Create(ctx, version); err != nil {
 			return errors.Wrap(err, "failed to create version record")
+		}
+
+		if _, err := gorm.G[Application](tx).Where("id = ?", app.ID).Update(ctx, "current_version_id", version.ID); err != nil {
+			return errors.Wrap(err, "failed to update current version id")
 		}
 
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "failed to create application")
+		return errors.Wrap(err, "failed to create application with default version")
 	}
 
 	return nil

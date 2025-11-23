@@ -27,10 +27,19 @@ func GetVersions(ctx context.Context, applicationID uint) ([]Version, error) {
 	return versions, nil
 }
 
-func GetVersion(ctx context.Context, applicationID uint, name string) (*Version, error) {
+func GetVersionByName(ctx context.Context, applicationID uint, name string) (*Version, error) {
 	version, err := gorm.G[Version](db).Where("application_id = ? AND name = ?", applicationID, name).First(ctx)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to get version")
+		return nil, errors.Wrap(err, "failed to get version by name")
+	}
+
+	return &version, nil
+}
+
+func GetVersionByID(ctx context.Context, id uint) (*Version, error) {
+	version, err := gorm.G[Version](db).Where("id = ?", id).First(ctx)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to get version by id")
 	}
 
 	return &version, nil
@@ -55,8 +64,31 @@ func UpdateVersion(ctx context.Context, applicationID uint, name string, version
 }
 
 func DeleteVersion(ctx context.Context, applicationID uint, name string) error {
-	_, err := gorm.G[Version](db).Where("application_id = ? AND name = ?", applicationID, name).Delete(ctx)
-	if err != nil {
+	if err := db.Transaction(func(tx *gorm.DB) error {
+		version, err := gorm.G[Version](tx).Where("application_id = ? AND name = ?", applicationID, name).First(ctx)
+		if err != nil {
+			return errors.Wrap(err, "failed to get version record")
+		}
+
+		app, err := gorm.G[Application](tx).Where("id = ?", applicationID).First(ctx)
+		if err != nil {
+			return errors.Wrap(err, "failed to get application record")
+		}
+
+		if *app.CurrentVersionID == version.ID {
+			_, err := gorm.G[Application](tx).Where("id = ?", app.ID).Update(ctx, "current_version_id", nil)
+			if err != nil {
+				return errors.Wrap(err, "failed to update application record")
+			}
+		}
+
+		_, err = gorm.G[Version](tx).Where("id = ?", version.ID).Delete(ctx)
+		if err != nil {
+			return errors.Wrap(err, "failed to delete version record")
+		}
+
+		return nil
+	}); err != nil {
 		return errors.Wrap(err, "failed to delete version")
 	}
 

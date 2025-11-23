@@ -19,7 +19,7 @@ func GetConfigs(c echo.Context) error {
 	}
 
 	versionName := c.Param("version_name")
-	version, err := model.GetVersion(c.Request().Context(), app.ID, versionName)
+	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not found", nil)
 	}
@@ -54,7 +54,7 @@ func CreateConfig(c echo.Context) error {
 	}
 
 	versionName := c.Param("version_name")
-	version, err := model.GetVersion(c.Request().Context(), app.ID, versionName)
+	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not found", nil)
 	}
@@ -95,7 +95,7 @@ func GetConfig(c echo.Context) error {
 	}
 
 	versionName := c.Param("version_name")
-	version, err := model.GetVersion(c.Request().Context(), app.ID, versionName)
+	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not found", nil)
 	}
@@ -134,7 +134,7 @@ func UpdateConfig(c echo.Context) error {
 	}
 
 	versionName := c.Param("version_name")
-	version, err := model.GetVersion(c.Request().Context(), app.ID, versionName)
+	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not found", nil)
 	}
@@ -186,7 +186,7 @@ func DeleteConfig(c echo.Context) error {
 	}
 
 	versionName := c.Param("version_name")
-	version, err := model.GetVersion(c.Request().Context(), app.ID, versionName)
+	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not found", nil)
 	}

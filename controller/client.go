@@ -18,7 +18,7 @@ func ClientGetConfigs(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	currentVersion, err := model.GetVersion(c.Request().Context(), app.ID, *app.CurrentVersionName)
+	currentVersion, err := model.GetVersionByID(c.Request().Context(), *app.CurrentVersionID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not found", nil)
 	}
@@ -44,7 +44,7 @@ func ClientGetConfig(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	currentVersion, err := model.GetVersion(c.Request().Context(), app.ID, *app.CurrentVersionName)
+	currentVersion, err := model.GetVersionByID(c.Request().Context(), *app.CurrentVersionID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not found", nil)
 	}
@@ -73,7 +73,7 @@ func ClientGetConfigRaw(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	currentVersion, err := model.GetVersion(c.Request().Context(), app.ID, *app.CurrentVersionName)
+	currentVersion, err := model.GetVersionByID(c.Request().Context(), *app.CurrentVersionID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not found", nil)
 	}

@@ -14,7 +14,33 @@ func GetApplications(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	return param.Ok(c, apps)
+	resp := []param.GetApplicationResponse{}
+	for _, app := range apps {
+		res := param.GetApplicationResponse{
+			CreatedAt: app.CreatedAt,
+			UpdatedAt: app.UpdatedAt,
+			Name:      app.Name,
+		}
+		if app.Comment != nil {
+			res.Comment = *app.Comment
+		} else {
+			res.Comment = ""
+		}
+
+		if app.CurrentVersionID != nil {
+			version, err := model.GetVersionByID(c.Request().Context(), *app.CurrentVersionID)
+			if err != nil {
+				return param.Error(c, 500, "", err)
+			}
+			res.CurrentVersionName = &version.Name
+		} else {
+			res.CurrentVersionName = nil
+		}
+
+		resp = append(resp, res)
+	}
+
+	return param.Ok(c, resp)
 }
 
 func CreateApplication(c echo.Context) error {
@@ -27,11 +53,10 @@ func CreateApplication(c echo.Context) error {
 	}
 
 	app := &model.Application{
-		Name:               req.Name,
-		CurrentVersionName: &req.CurrentVersionName,
-		Comment:            &req.Comment,
+		Name:    req.Name,
+		Comment: &req.Comment,
 	}
-	err := model.CreateApplication(c.Request().Context(), app)
+	err := model.CreateApplicationWithDefaultVersion(c.Request().Context(), app, req.DefaultVersionName)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
 		return param.Error(c, 409, "application already exist", nil)
 	}
@@ -65,7 +90,7 @@ func UpdateApplication(c echo.Context) error {
 		return param.Error(c, 400, "", nil)
 	}
 
-	_, err := model.GetApplication(c.Request().Context(), appName)
+	app, err := model.GetApplication(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -73,12 +98,24 @@ func UpdateApplication(c echo.Context) error {
 		return param.Error(c, 500, "", nil)
 	}
 
-	app := &model.Application{
-		Name:               req.Name,
-		CurrentVersionName: req.CurrentVersionName,
-		Comment:            req.Comment,
+	newApp := &model.Application{
+		Name:    req.Name,
+		Comment: req.Comment,
 	}
-	err = model.UpdateApplication(c.Request().Context(), appName, app)
+	if req.CurrentVersionName != "" {
+		version, err := model.GetVersionByName(c.Request().Context(), app.ID, req.CurrentVersionName)
+		if errors.Cause(err) == gorm.ErrRecordNotFound {
+			return param.Error(c, 404, "version not exist", nil)
+		}
+		if err != nil {
+			return param.Error(c, 500, "", nil)
+		}
+
+		if app.CurrentVersionID == nil || version.ID != *app.CurrentVersionID {
+			newApp.CurrentVersionID = &version.ID
+		}
+	}
+	err = model.UpdateApplication(c.Request().Context(), appName, newApp)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
 		return param.Error(c, 409, "application already exist", nil)
 	}
