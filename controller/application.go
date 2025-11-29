@@ -16,28 +16,11 @@ func GetApplications(c echo.Context) error {
 
 	resp := []param.GetApplicationResponse{}
 	for _, app := range apps {
-		res := param.GetApplicationResponse{
-			CreatedAt: app.CreatedAt,
-			UpdatedAt: app.UpdatedAt,
-			Name:      app.Name,
+		res, err := param.ToGetApplicationResponse(c.Request().Context(), &app)
+		if err != nil {
+			return param.Error(c, 500, "", nil)
 		}
-		if app.Comment != nil {
-			res.Comment = *app.Comment
-		} else {
-			res.Comment = ""
-		}
-
-		if app.CurrentVersionID != nil {
-			version, err := model.GetVersionByID(c.Request().Context(), *app.CurrentVersionID)
-			if err != nil {
-				return param.Error(c, 500, "", err)
-			}
-			res.CurrentVersionName = &version.Name
-		} else {
-			res.CurrentVersionName = nil
-		}
-
-		resp = append(resp, res)
+		resp = append(resp, *res)
 	}
 
 	return param.Ok(c, resp)
@@ -77,7 +60,12 @@ func GetApplication(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	return param.Ok(c, app)
+	resp, err := param.ToGetApplicationResponse(c.Request().Context(), app)
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	return param.Ok(c, resp)
 }
 
 func UpdateApplication(c echo.Context) error {
