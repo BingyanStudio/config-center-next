@@ -16,11 +16,12 @@ func InitRouter(e *echo.Echo) {
 	clientGroup.GET("/:config_name", controller.ClientGetConfig)
 	clientGroup.GET("/:config_name/raw", controller.ClientGetConfigRaw)
 
+	e.POST("/login", controller.Login)
+
 	adminGroup := e.Group("/admin")
-	adminGroup.POST("/login", controller.Login)
+	adminGroup.Use(middleware.AdminAuth())
 
 	applicationGroup := adminGroup.Group("/applications")
-	applicationGroup.Use(middleware.AdminAuth())
 	applicationGroup.GET("", controller.GetApplications)
 	applicationGroup.POST("", controller.CreateApplication)
 	applicationGroup.GET("/:app_name", controller.GetApplication)
