@@ -54,6 +54,40 @@ func CreateVersion(ctx context.Context, version *Version) error {
 	return nil
 }
 
+func CreateVersionFromOld(ctx context.Context, version *Version, oldVersion *Version) error {
+	if err := db.Transaction(func(tx *gorm.DB) error {
+		err := gorm.G[Version](tx).Create(ctx, version)
+		if err != nil {
+			return errors.Wrap(err, "failed to create version record")
+		}
+
+		configs, err := gorm.G[Config](tx).Where("version_id = ?", oldVersion.ID).Find(ctx)
+		if err != nil {
+			return errors.Wrap(err, "failed to get old version config records")
+		}
+
+		for i := range configs {
+			configs[i] = Config{
+				VersionID: version.ID,
+				Name:      configs[i].Name,
+				Value:     configs[i].Value,
+				Comment:   configs[i].Comment,
+			}
+		}
+
+		err = gorm.G[Config](tx).CreateInBatches(ctx, &configs, 16)
+		if err != nil {
+			return errors.Wrap(err, "failed to create config records")
+		}
+
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "failed to create version from old")
+	}
+
+	return nil
+}
+
 func UpdateVersion(ctx context.Context, applicationID uint, name string, version *Version) error {
 	_, err := gorm.G[Version](db).Where("application_id = ? AND name = ?", applicationID, name).Updates(ctx, *version)
 	if err != nil {

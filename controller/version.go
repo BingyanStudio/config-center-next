@@ -57,9 +57,24 @@ func CreateVersion(c echo.Context) error {
 		Name:          req.Name,
 		Comment:       &req.Comment,
 	}
-	err = model.CreateVersion(c.Request().Context(), version)
-	if err != nil {
-		return param.Error(c, 500, "", err)
+	if req.From == "" {
+		err = model.CreateVersion(c.Request().Context(), version)
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
+	} else {
+		oldVersion, err := model.GetVersionByName(c.Request().Context(), app.ID, req.From)
+		if errors.Cause(err) == gorm.ErrRecordNotFound {
+			return param.Error(c, 404, "old version not exist", nil)
+		}
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
+
+		err = model.CreateVersionFromOld(c.Request().Context(), version, oldVersion)
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
 	}
 
 	return param.Ok(c, nil)
