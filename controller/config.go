@@ -3,6 +3,7 @@ package controller
 import (
 	"github.com/BingyanStudio/config-center-next/controller/param"
 	"github.com/BingyanStudio/config-center-next/model"
+	"github.com/BingyanStudio/config-center-next/utils"
 	"github.com/go-playground/errors/v5"
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
@@ -43,6 +44,12 @@ func CreateConfig(c echo.Context) error {
 	if err := c.Validate(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
+	if req.Type == "" {
+		req.Type = "str"
+	}
+	if !utils.IsValidConfigType(req.Type) {
+		return param.Error(c, 400, "config type is not valid", nil)
+	}
 
 	appName := c.Param("app_name")
 	app, err := model.GetApplication(c.Request().Context(), appName)
@@ -73,6 +80,7 @@ func CreateConfig(c echo.Context) error {
 	config := &model.Config{
 		VersionID: version.ID,
 		Name:      req.Name,
+		Type:      req.Type,
 		Value:     &req.Value,
 		Comment:   &req.Comment,
 	}
@@ -164,6 +172,7 @@ func UpdateConfig(c echo.Context) error {
 
 	config = &model.Config{
 		Name:    req.Name,
+		Type:    req.Type,
 		Value:   req.Value,
 		Comment: req.Comment,
 	}

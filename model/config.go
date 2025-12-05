@@ -14,6 +14,7 @@ type Config struct {
 	UpdatedAt time.Time `json:"updated_at"`
 	VersionID uint      `json:"-"`
 	Name      string    `json:"name"`
+	Type      string    `json:"type"`
 	Value     *string   `json:"value"`
 	Comment   *string   `json:"comment"`
 }
