@@ -44,9 +44,6 @@ func CreateConfig(c echo.Context) error {
 	if err := c.Validate(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
-	if req.Type == "" {
-		req.Type = "str"
-	}
 	if !utils.IsValidConfigType(req.Type) {
 		return param.Error(c, 400, "config type is not valid", nil)
 	}

@@ -3,7 +3,7 @@ package param
 type CreateConfigRequest struct {
 	Name    string `json:"name" validate:"required"`
 	Value   string `json:"value"`
-	Type    string `json:"type"`
+	Type    string `json:"type" validate:"required"`
 	Comment string `json:"comment"`
 }
 
