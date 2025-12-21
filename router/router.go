@@ -3,6 +3,7 @@ package router
 import (
 	"github.com/BingyanStudio/config-center-next/controller"
 	"github.com/BingyanStudio/config-center-next/controller/param"
+	"github.com/BingyanStudio/config-center-next/middleware"
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v4"
 )
@@ -18,7 +19,7 @@ func InitRouter(e *echo.Echo) {
 	e.POST("/login", controller.Login)
 
 	adminGroup := e.Group("/admin")
-	// adminGroup.Use(middleware.AdminAuth())
+	adminGroup.Use(middleware.AdminAuth())
 
 	applicationGroup := adminGroup.Group("/applications")
 	applicationGroup.GET("", controller.GetApplications)
