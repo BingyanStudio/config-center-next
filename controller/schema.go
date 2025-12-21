@@ -1,0 +1,166 @@
+package controller
+
+import (
+	"github.com/BingyanStudio/config-center-next/controller/param"
+	"github.com/BingyanStudio/config-center-next/model"
+	"github.com/BingyanStudio/config-center-next/utils"
+	"github.com/go-playground/errors/v5"
+	"github.com/labstack/echo/v4"
+	"gorm.io/gorm"
+)
+
+func GetSchemas(c echo.Context) error {
+	appName := c.Param("app_name")
+	app, err := model.GetApplication(c.Request().Context(), appName)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "application not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	schemas, err := model.GetSchemas(c.Request().Context(), app.ID)
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	return param.Ok(c, schemas)
+}
+
+func CreateSchema(c echo.Context) error {
+	var req param.CreateSchemaRequest
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+	if err := c.Validate(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+	if !utils.IsValidSchema(req.Value) {
+		return param.Error(c, 400, "", nil)
+	}
+
+	appName := c.Param("app_name")
+	app, err := model.GetApplication(c.Request().Context(), appName)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "application not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	_, err = model.GetSchemaByName(c.Request().Context(), app.ID, req.Name)
+	if err == nil {
+		return param.Error(c, 409, "schema already exist", nil)
+	}
+	if errors.Cause(err) != gorm.ErrRecordNotFound {
+		return param.Error(c, 500, "", err)
+	}
+
+	schema := &model.Schema{
+		ApplicationID: app.ID,
+		Name:          req.Name,
+		Value:         req.Value,
+		Comment:       &req.Comment,
+	}
+	err = model.CreateSchema(c.Request().Context(), schema)
+	if err != nil {
+		return param.Error(c, 500, "", nil)
+	}
+
+	return param.Ok(c, nil)
+}
+
+func GetSchema(c echo.Context) error {
+	appName := c.Param("app_name")
+	app, err := model.GetApplication(c.Request().Context(), appName)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "application not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	schemaName := c.Param("schema_name")
+	schema, err := model.GetSchemaByName(c.Request().Context(), app.ID, schemaName)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "schema not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	return param.Ok(c, schema)
+}
+
+func UpdateSchema(c echo.Context) error {
+	var req param.UpdateSchemaRequest
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+	if err := c.Validate(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+	if !utils.IsValidSchema(req.Value) {
+		return param.Error(c, 400, "schema is not valid", nil)
+	}
+
+	appName := c.Param("app_name")
+	app, err := model.GetApplication(c.Request().Context(), appName)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "application not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	schemaName := c.Param("schema_name")
+	schema, err := model.GetSchemaByName(c.Request().Context(), app.ID, schemaName)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "schema not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	// check rename
+	if req.Name != "" && req.Name != schema.Name {
+		_, err := model.GetSchemaByName(c.Request().Context(), app.ID, req.Name)
+		if err == nil {
+			return param.Error(c, 409, "schema already exist", nil)
+		}
+		if errors.Cause(err) != gorm.ErrRecordNotFound {
+			return param.Error(c, 500, "", err)
+		}
+	}
+
+	schema = &model.Schema{
+		Name:    req.Name,
+		Value:   req.Value,
+		Comment: req.Comment,
+	}
+	err = model.UpdateSchema(c.Request().Context(), app.ID, schemaName, schema)
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	return param.Ok(c, nil)
+}
+
+func DeleteSchema(c echo.Context) error {
+	appName := c.Param("app_name")
+	app, err := model.GetApplication(c.Request().Context(), appName)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "application not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	schemaName := c.Param("schema_name")
+	err = model.DeleteSchema(c.Request().Context(), app.ID, schemaName)
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	return param.Ok(c, nil)
+}

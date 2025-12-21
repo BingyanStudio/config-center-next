@@ -15,7 +15,10 @@ type Application struct {
 	Name             string `gorm:"unique"`
 	CurrentVersionID *uint
 	Comment          *string
-	Versions         []Version `gorm:"constraint:OnDelete:CASCADE;"` // for association only, never read or written
+
+	// for association only, never read or written
+	Versions []Version `gorm:"constraint:OnDelete:CASCADE;"`
+	Schemas  []Schema  `gorm:"constraint:OnDelete:CASCADE;"`
 }
 
 func GetApplications(ctx context.Context) ([]Application, error) {

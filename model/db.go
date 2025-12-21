@@ -15,7 +15,7 @@ func InitDB(dsn string) (err error) {
 		return errors.Wrap(err, "fail to connect db")
 	}
 
-	err = db.AutoMigrate(&Application{}, &Version{}, &Config{})
+	err = db.AutoMigrate(&Application{}, &Version{}, &Schema{}, &Config{})
 	if err != nil {
 		return errors.Wrap(err, "fail to migrate db")
 	}

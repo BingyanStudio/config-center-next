@@ -81,6 +81,29 @@ func CreateConfig(c echo.Context) error {
 		Value:     &req.Value,
 		Comment:   &req.Comment,
 	}
+
+	// validate config using schema
+	if req.SchemaName != "" {
+		schema, err := model.GetSchemaByName(c.Request().Context(), app.ID, req.SchemaName)
+		if errors.Cause(err) == gorm.ErrRecordNotFound {
+			return param.Error(c, 404, "schema not exist", nil)
+		}
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
+
+		vaild, _, err := utils.ValidateConfig(req.Type, req.Value, schema.Value)
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
+		if !vaild {
+			// TODO: response with detailed information
+			return param.Error(c, 400, "config not vaild according to schema", nil)
+		}
+
+		config.SchemaID = &schema.ID
+	}
+
 	err = model.CreateConfig(c.Request().Context(), config)
 	if err != nil {
 		return param.Error(c, 500, "", err)
@@ -173,6 +196,52 @@ func UpdateConfig(c echo.Context) error {
 		Value:   req.Value,
 		Comment: req.Comment,
 	}
+
+	// validate config using schema
+	needValidate := false
+
+	configType := config.Type
+	if req.Type != "" {
+		configType = req.Type
+	}
+
+	configValue := *config.Value
+	if req.Value != nil {
+		configValue = *req.Value
+	}
+
+	schemaValue := ""
+	if req.SchemaName != "" {
+		schema, err := model.GetSchemaByName(c.Request().Context(), app.ID, req.SchemaName)
+		if errors.Cause(err) == gorm.ErrRecordNotFound {
+			return param.Error(c, 404, "schema not exist", nil)
+		}
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
+		schemaValue = schema.Value
+		config.SchemaID = &schema.ID
+		needValidate = true
+	} else if config.SchemaID != nil {
+		schema, err := model.GetSchemaById(c.Request().Context(), *config.SchemaID)
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
+		schemaValue = schema.Value
+		needValidate = true
+	}
+
+	if needValidate {
+		vaild, _, err := utils.ValidateConfig(configType, configValue, schemaValue)
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
+		if !vaild {
+			// TODO: response with detailed information
+			return param.Error(c, 400, "config not vaild according to schema", nil)
+		}
+	}
+
 	err = model.UpdateConfig(c.Request().Context(), version.ID, configName, config)
 	if err != nil {
 		return param.Error(c, 500, "", err)

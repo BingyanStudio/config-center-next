@@ -15,6 +15,7 @@ type Config struct {
 	VersionID uint      `json:"-"`
 	Name      string    `json:"name"`
 	Type      string    `json:"type"`
+	SchemaID  *uint     `json:"-"`
 	Value     *string   `json:"value"`
 	Comment   *string   `json:"comment"`
 }
