@@ -1,5 +1,13 @@
 package param
 
+import (
+	"context"
+	"time"
+
+	"github.com/BingyanStudio/config-center-next/model"
+	"github.com/go-playground/errors/v5"
+)
+
 type CreateConfigRequest struct {
 	Name       string `json:"name" validate:"required"`
 	Value      string `json:"value"`
@@ -14,4 +22,39 @@ type UpdateConfigRequest struct {
 	Type       string  `json:"type"`
 	SchemaName string  `json:"schema_name"`
 	Comment    *string `json:"comment"`
+}
+
+type GetConfigResponse struct {
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	Name       string    `json:"name"`
+	Type       string    `json:"type"`
+	SchemaName string    `json:"schema_name"`
+	Value      string    `json:"value"`
+	Comment    string    `json:"comment"`
+}
+
+func ToGetConfigResponse(ctx context.Context, config model.Config) (*GetConfigResponse, error) {
+	res := &GetConfigResponse{
+		CreatedAt: config.CreatedAt,
+		UpdatedAt: config.UpdatedAt,
+		Name:      config.Name,
+		Type:      config.Type,
+	}
+
+	if config.Value != nil {
+		res.Value = *config.Value
+	}
+	if config.Comment != nil {
+		res.Comment = *config.Comment
+	}
+	if config.SchemaID != nil {
+		schema, err := model.GetSchemaById(ctx, *config.SchemaID)
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to make get config response")
+		}
+		res.SchemaName = schema.Name
+	}
+
+	return res, nil
 }
