@@ -31,7 +31,16 @@ func ClientGetConfigs(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	return param.Ok(c, configs)
+	resp := []param.GetConfigResponse{}
+	for _, config := range configs {
+		res, err := param.ToGetConfigResponse(c.Request().Context(), config)
+		if err != nil {
+			return param.Error(c, 500, "", err)
+		}
+		resp = append(resp, *res)
+	}
+
+	return param.Ok(c, resp)
 }
 
 func ClientGetConfig(c echo.Context) error {
@@ -60,7 +69,13 @@ func ClientGetConfig(c echo.Context) error {
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
-	return param.Ok(c, config)
+
+	resp, err := param.ToGetConfigResponse(c.Request().Context(), *config)
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	return param.Ok(c, resp)
 }
 
 func ClientGetConfigRaw(c echo.Context) error {
