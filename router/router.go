@@ -11,10 +11,10 @@ import (
 func InitRouter(e *echo.Echo) {
 	e.Validator = &param.Validator{V: validator.New()}
 
-	clientGroup := e.Group("/:app_name")
-	clientGroup.GET("", controller.ClientGetConfigs)
-	clientGroup.GET("/:config_name", controller.ClientGetConfig)
-	clientGroup.GET("/:config_name/raw", controller.ClientGetConfigRaw)
+	clientGroup := e.Group("/client")
+	clientGroup.GET("/:app_name", controller.ClientGetConfigs)
+	clientGroup.GET("/:app_name/:config_name", controller.ClientGetConfig)
+	clientGroup.GET("/:app_name/:config_name/raw", controller.ClientGetConfigRaw)
 
 	e.POST("/login", controller.Login)
 
