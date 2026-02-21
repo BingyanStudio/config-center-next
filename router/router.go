@@ -11,15 +11,14 @@ import (
 func InitRouter(e *echo.Echo) {
 	e.Validator = &param.Validator{V: validator.New()}
 
-	clientGroup := e.Group("/client")
+	clientGroup := e.Group("/client", middleware.AccessControl())
 	clientGroup.GET("/:app_name", controller.ClientGetConfigs)
 	clientGroup.GET("/:app_name/:config_name", controller.ClientGetConfig)
 	clientGroup.GET("/:app_name/:config_name/raw", controller.ClientGetConfigRaw)
 
 	e.POST("/login", controller.Login)
 
-	adminGroup := e.Group("/admin")
-	adminGroup.Use(middleware.AdminAuth())
+	adminGroup := e.Group("/admin", middleware.AdminAuth())
 
 	applicationGroup := adminGroup.Group("/applications")
 	applicationGroup.GET("", controller.GetApplications)

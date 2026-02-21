@@ -3,6 +3,7 @@ package utils
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 
 	"github.com/go-playground/errors/v5"
 	"github.com/pelletier/go-toml/v2"
@@ -22,6 +23,14 @@ func IsValidConfigType(t string) bool {
 func IsValidSchema(s string) bool {
 	_, err := gojsonschema.NewSchema(gojsonschema.NewStringLoader(s))
 	return err == nil
+}
+
+func IsInternalIP(ip string) bool {
+	parsed := net.ParseIP(ip)
+	if parsed == nil {
+		return false
+	}
+	return parsed.IsPrivate() || parsed.IsLoopback() || parsed.IsLinkLocalUnicast()
 }
 
 func ValidateConfig(config_type string, config_value string, config_schema string) (bool, *gojsonschema.Result, error) {

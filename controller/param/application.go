@@ -11,12 +11,14 @@ import (
 type CreateApplicationRequest struct {
 	Name               string `json:"name" validate:"required"`
 	DefaultVersionName string `json:"default_version_name" validate:"required"`
+	AllowExternal      bool   `json:"allow_external" validate:"required"`
 	Comment            string `json:"comment"`
 }
 
 type UpdateApplicationRequest struct {
 	Name               string  `json:"name"`
 	CurrentVersionName string  `json:"current_version_name"`
+	AllowExternal      *bool   `json:"allow_external"`
 	Comment            *string `json:"comment"`
 }
 
@@ -25,14 +27,16 @@ type GetApplicationResponse struct {
 	UpdatedAt          time.Time `json:"updated_at"`
 	Name               string    `json:"name"`
 	CurrentVersionName *string   `json:"current_version_name"`
+	AllowExternal      bool      `json:"allow_external"`
 	Comment            string    `json:"comment"`
 }
 
 func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*GetApplicationResponse, error) {
 	res := &GetApplicationResponse{
-		CreatedAt: app.CreatedAt,
-		UpdatedAt: app.UpdatedAt,
-		Name:      app.Name,
+		CreatedAt:     app.CreatedAt,
+		UpdatedAt:     app.UpdatedAt,
+		Name:          app.Name,
+		AllowExternal: app.AllowExternal,
 	}
 	if app.Comment != nil {
 		res.Comment = *app.Comment

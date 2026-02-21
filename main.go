@@ -12,9 +12,12 @@ func main() {
 
 	e.Use(middleware.Logger())
 
+	e.IPExtractor = echo.ExtractIPFromXFFHeader()
+
 	e.GET("/health", func(c echo.Context) error {
 		return c.String(200, "ok")
 	})
+
 	router.InitRouter(e)
 
 	logrus.Fatal(e.Start(":8080"))

@@ -15,6 +15,7 @@ type Application struct {
 	Name             string `gorm:"unique"`
 	CurrentVersionID *uint
 	Comment          *string
+	AllowExternal    bool
 
 	// for association only, never read or written
 	Versions []Version `gorm:"constraint:OnDelete:CASCADE;"`

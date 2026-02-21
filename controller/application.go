@@ -36,8 +36,9 @@ func CreateApplication(c echo.Context) error {
 	}
 
 	app := &model.Application{
-		Name:    req.Name,
-		Comment: &req.Comment,
+		Name:          req.Name,
+		Comment:       &req.Comment,
+		AllowExternal: req.AllowExternal,
 	}
 	err := model.CreateApplicationWithDefaultVersion(c.Request().Context(), app, req.DefaultVersionName)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
@@ -89,6 +90,9 @@ func UpdateApplication(c echo.Context) error {
 	newApp := &model.Application{
 		Name:    req.Name,
 		Comment: req.Comment,
+	}
+	if req.AllowExternal != nil {
+		newApp.AllowExternal = *req.AllowExternal
 	}
 	if req.CurrentVersionName != "" {
 		version, err := model.GetVersionByName(c.Request().Context(), app.ID, req.CurrentVersionName)
