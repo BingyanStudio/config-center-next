@@ -7,11 +7,9 @@ COPY . .
 RUN go build -o app ./main.go
 
 FROM alpine:latest
-RUN mkdir /env &&  \
-    apk add tzdata  \
-    && cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
-    && echo "Asia/Shanghai" > /etc/timezone \
-    && apk del tzdata
+RUN apk add --no-cache tzdata
+ENV TZ=Asia/Shanghai
 COPY --from=builder /usr/src/app /app
+RUN mkdir /env
 WORKDIR /env
 ENTRYPOINT ["/app"]
