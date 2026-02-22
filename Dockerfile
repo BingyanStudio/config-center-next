@@ -4,7 +4,7 @@ WORKDIR /usr/src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
 COPY . .
-RUN go build -o app ./cmd
+RUN go build -o app ./main.go
 
 FROM alpine:latest
 RUN mkdir /env &&  \
