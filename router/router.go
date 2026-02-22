@@ -26,6 +26,7 @@ func InitRouter(e *echo.Echo) {
 	applicationGroup.GET("/:app_name", controller.GetApplication)
 	applicationGroup.PUT("/:app_name", controller.UpdateApplication)
 	applicationGroup.DELETE("/:app_name", controller.DeleteApplication)
+	applicationGroup.POST("/:app_name/restart", controller.RestartApplication)
 
 	versionGroup := applicationGroup.Group("/:app_name/versions")
 	versionGroup.GET("", controller.GetVersions)

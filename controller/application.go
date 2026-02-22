@@ -2,6 +2,7 @@ package controller
 
 import (
 	"github.com/BingyanStudio/config-center-next/controller/param"
+	"github.com/BingyanStudio/config-center-next/k8s"
 	"github.com/BingyanStudio/config-center-next/model"
 	"github.com/go-playground/errors/v5"
 	"github.com/labstack/echo/v4"
@@ -39,6 +40,8 @@ func CreateApplication(c echo.Context) error {
 		Name:          req.Name,
 		Comment:       &req.Comment,
 		AllowExternal: req.AllowExternal,
+		K8sNamespace:  req.K8sNamespace,
+		K8sDeployment: req.K8sDeployment,
 	}
 	err := model.CreateApplicationWithDefaultVersion(c.Request().Context(), app, req.DefaultVersionName)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
@@ -88,8 +91,10 @@ func UpdateApplication(c echo.Context) error {
 	}
 
 	newApp := &model.Application{
-		Name:    req.Name,
-		Comment: req.Comment,
+		Name:          req.Name,
+		Comment:       req.Comment,
+		K8sNamespace:  app.K8sNamespace,
+		K8sDeployment: app.K8sDeployment,
 	}
 	if req.AllowExternal != nil {
 		newApp.AllowExternal = *req.AllowExternal
@@ -124,6 +129,27 @@ func DeleteApplication(c echo.Context) error {
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	return param.Ok(c, nil)
+}
+
+func RestartApplication(c echo.Context) error {
+	appName := c.Param("app_name")
+	app, err := model.GetApplication(c.Request().Context(), appName)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "application not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	if app.K8sNamespace == "" || app.K8sDeployment == "" {
+		return param.Error(c, 400, "application is not associated with a k8s deployment", nil)
+	}
+	err = k8s.RestartDeployment(c.Request().Context(), app.K8sNamespace, app.K8sDeployment)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

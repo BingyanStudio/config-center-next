@@ -12,6 +12,8 @@ type CreateApplicationRequest struct {
 	Name               string `json:"name" validate:"required"`
 	DefaultVersionName string `json:"default_version_name" validate:"required"`
 	AllowExternal      bool   `json:"allow_external" validate:"required"`
+	K8sNamespace       string `json:"k8s_namespace"`
+	K8sDeployment      string `json:"k8s_deployment"`
 	Comment            string `json:"comment"`
 }
 
@@ -19,6 +21,8 @@ type UpdateApplicationRequest struct {
 	Name               string  `json:"name"`
 	CurrentVersionName string  `json:"current_version_name"`
 	AllowExternal      *bool   `json:"allow_external"`
+	K8sNamespace       string  `json:"k8s_namespace"`
+	K8sDeployment      string  `json:"k8s_deployment"`
 	Comment            *string `json:"comment"`
 }
 
@@ -28,6 +32,8 @@ type GetApplicationResponse struct {
 	Name               string    `json:"name"`
 	CurrentVersionName *string   `json:"current_version_name"`
 	AllowExternal      bool      `json:"allow_external"`
+	K8sNamespace       string    `json:"k8s_namespace"`
+	K8sDeployment      string    `json:"k8s_deployment"`
 	Comment            string    `json:"comment"`
 }
 
@@ -37,6 +43,8 @@ func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*Get
 		UpdatedAt:     app.UpdatedAt,
 		Name:          app.Name,
 		AllowExternal: app.AllowExternal,
+		K8sNamespace:  app.K8sNamespace,
+		K8sDeployment: app.K8sDeployment,
 	}
 	if app.Comment != nil {
 		res.Comment = *app.Comment
