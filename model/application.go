@@ -15,8 +15,8 @@ type Application struct {
 	Name             string `gorm:"unique"`
 	CurrentVersionID *uint
 	AllowExternal    bool
-	K8sNamespace     string
-	K8sDeployment    string
+	K8sNamespace     *string
+	K8sDeployment    *string
 	Comment          *string
 
 	// for association only, never read or written

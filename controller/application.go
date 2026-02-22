@@ -38,10 +38,10 @@ func CreateApplication(c echo.Context) error {
 
 	app := &model.Application{
 		Name:          req.Name,
-		Comment:       &req.Comment,
 		AllowExternal: req.AllowExternal,
-		K8sNamespace:  req.K8sNamespace,
-		K8sDeployment: req.K8sDeployment,
+		K8sNamespace:  &req.K8sNamespace,
+		K8sDeployment: &req.K8sDeployment,
+		Comment:       &req.Comment,
 	}
 	err := model.CreateApplicationWithDefaultVersion(c.Request().Context(), app, req.DefaultVersionName)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
@@ -92,9 +92,9 @@ func UpdateApplication(c echo.Context) error {
 
 	newApp := &model.Application{
 		Name:          req.Name,
+		K8sNamespace:  req.K8sNamespace,
+		K8sDeployment: req.K8sDeployment,
 		Comment:       req.Comment,
-		K8sNamespace:  app.K8sNamespace,
-		K8sDeployment: app.K8sDeployment,
 	}
 	if req.AllowExternal != nil {
 		newApp.AllowExternal = *req.AllowExternal
@@ -146,10 +146,10 @@ func RestartApplication(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	if app.K8sNamespace == "" || app.K8sDeployment == "" {
+	if *app.K8sNamespace == "" || *app.K8sDeployment == "" {
 		return param.Error(c, 400, "application is not associated with a k8s deployment", nil)
 	}
-	err = k8s.RestartDeployment(c.Request().Context(), app.K8sNamespace, app.K8sDeployment)
+	err = k8s.RestartDeployment(c.Request().Context(), *app.K8sNamespace, *app.K8sDeployment)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
