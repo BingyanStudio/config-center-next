@@ -1,0 +1,18 @@
+name: Build and deploy
+
+on:
+  push:
+    branches:
+      - dev
+    paths-ignore:
+      - README.md
+    workflow_dispatch:
+
+jobs:
+  build:
+    uses: BingyanStudio/actions/.github/workflows/build-and-push-image.yaml@main
+    with:
+      name: config-center-next-dev
+      tag: ${{ github.sha }}
+      context: .
+      dockerfile: Dockerfile
