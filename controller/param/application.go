@@ -11,7 +11,7 @@ import (
 type CreateApplicationRequest struct {
 	Name               string `json:"name" validate:"required"`
 	DefaultVersionName string `json:"default_version_name" validate:"required"`
-	AllowExternal      bool   `json:"allow_external" validate:"required"`
+	AllowExternal      bool   `json:"allow_external"`
 	K8sNamespace       string `json:"k8s_namespace"`
 	K8sDeployment      string `json:"k8s_deployment"`
 	Comment            string `json:"comment"`
