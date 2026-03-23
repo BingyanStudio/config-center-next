@@ -42,7 +42,7 @@ func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*Get
 		CreatedAt:     app.CreatedAt,
 		UpdatedAt:     app.UpdatedAt,
 		Name:          app.Name,
-		AllowExternal: app.AllowExternal,
+		AllowExternal: *app.AllowExternal,
 		K8sNamespace:  *app.K8sNamespace,
 		K8sDeployment: *app.K8sDeployment,
 		Comment:       *app.Comment,

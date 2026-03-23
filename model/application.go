@@ -14,7 +14,7 @@ type Application struct {
 	UpdatedAt        time.Time
 	Name             string `gorm:"unique"`
 	CurrentVersionID *uint
-	AllowExternal    bool
+	AllowExternal    *bool
 	K8sNamespace     *string
 	K8sDeployment    *string
 	Comment          *string

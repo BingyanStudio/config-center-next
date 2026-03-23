@@ -26,7 +26,7 @@ func AccessControl() echo.MiddlewareFunc {
 				return c.NoContent(500)
 			}
 
-			if !app.AllowExternal {
+			if !*app.AllowExternal {
 				return c.NoContent(403)
 			}
 

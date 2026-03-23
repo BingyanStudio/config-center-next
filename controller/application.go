@@ -38,7 +38,7 @@ func CreateApplication(c echo.Context) error {
 
 	app := &model.Application{
 		Name:          req.Name,
-		AllowExternal: req.AllowExternal,
+		AllowExternal: &req.AllowExternal,
 		K8sNamespace:  &req.K8sNamespace,
 		K8sDeployment: &req.K8sDeployment,
 		Comment:       &req.Comment,
@@ -97,7 +97,7 @@ func UpdateApplication(c echo.Context) error {
 		Comment:       req.Comment,
 	}
 	if req.AllowExternal != nil {
-		newApp.AllowExternal = *req.AllowExternal
+		newApp.AllowExternal = req.AllowExternal
 	}
 	if req.CurrentVersionName != "" {
 		version, err := model.GetVersionByName(c.Request().Context(), app.ID, req.CurrentVersionName)
