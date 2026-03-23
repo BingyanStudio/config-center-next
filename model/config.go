@@ -33,7 +33,7 @@ func GetConfig(ctx context.Context, versionID uint, name string) (*Config, error
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get config")
 	}
-	return &config, err
+	return &config, nil
 }
 
 func CreateConfig(ctx context.Context, config *Config) error {

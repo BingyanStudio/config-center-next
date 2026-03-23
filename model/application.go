@@ -29,7 +29,7 @@ func GetApplications(ctx context.Context) ([]Application, error) {
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get application")
 	}
-	return apps, err
+	return apps, nil
 }
 
 func GetApplication(ctx context.Context, name string) (*Application, error) {
@@ -37,7 +37,7 @@ func GetApplication(ctx context.Context, name string) (*Application, error) {
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get application")
 	}
-	return &app, err
+	return &app, nil
 }
 
 func CreateApplicationWithDefaultVersion(ctx context.Context, app *Application, defaultVersionName string) error {

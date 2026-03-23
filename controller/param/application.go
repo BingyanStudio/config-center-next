@@ -30,7 +30,7 @@ type GetApplicationResponse struct {
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 	Name               string    `json:"name"`
-	CurrentVersionName *string   `json:"current_version_name"`
+	CurrentVersionName string    `json:"current_version_name"`
 	AllowExternal      bool      `json:"allow_external"`
 	K8sNamespace       string    `json:"k8s_namespace"`
 	K8sDeployment      string    `json:"k8s_deployment"`
@@ -53,9 +53,7 @@ func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*Get
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to make get application response")
 		}
-		res.CurrentVersionName = &version.Name
-	} else {
-		res.CurrentVersionName = nil
+		res.CurrentVersionName = version.Name
 	}
 
 	return res, nil
