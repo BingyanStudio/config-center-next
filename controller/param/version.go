@@ -1,12 +1,14 @@
 package param
 
 type CreateVersionRequest struct {
-	Name    string `json:"name" validate:"required"`
-	Comment string `json:"comment"`
-	From    string `json:"from"`
+	ApplicationPathParams
+	Name          string `json:"name" validate:"required"`
+	Comment       string `json:"comment"`
+	FromVersionID *uint  `json:"from_version_id"`
 }
 
 type UpdateVersionRequest struct {
+	VersionPathParams
 	Name    string  `json:"name"`
 	Comment *string `json:"comment"`
 }

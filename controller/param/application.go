@@ -18,19 +18,22 @@ type CreateApplicationRequest struct {
 }
 
 type UpdateApplicationRequest struct {
-	Name               string  `json:"name"`
-	CurrentVersionName string  `json:"current_version_name"`
-	AllowExternal      *bool   `json:"allow_external"`
-	K8sNamespace       *string `json:"k8s_namespace"`
-	K8sDeployment      *string `json:"k8s_deployment"`
-	Comment            *string `json:"comment"`
+	ApplicationPathParams
+	Name             string  `json:"name"`
+	CurrentVersionID *uint   `json:"current_version_id"`
+	AllowExternal    *bool   `json:"allow_external"`
+	K8sNamespace     *string `json:"k8s_namespace"`
+	K8sDeployment    *string `json:"k8s_deployment"`
+	Comment          *string `json:"comment"`
 }
 
 type GetApplicationResponse struct {
+	ID                 uint      `json:"id"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 	Name               string    `json:"name"`
-	CurrentVersionName string    `json:"current_version_name"`
+	CurrentVersionID   *uint     `json:"current_version_id"`
+	CurrentVersionName *string   `json:"current_version_name"`
 	AllowExternal      bool      `json:"allow_external"`
 	K8sNamespace       string    `json:"k8s_namespace"`
 	K8sDeployment      string    `json:"k8s_deployment"`
@@ -39,6 +42,7 @@ type GetApplicationResponse struct {
 
 func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*GetApplicationResponse, error) {
 	res := &GetApplicationResponse{
+		ID:            app.ID,
 		CreatedAt:     app.CreatedAt,
 		UpdatedAt:     app.UpdatedAt,
 		Name:          app.Name,
@@ -53,7 +57,8 @@ func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*Get
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to make get application response")
 		}
-		res.CurrentVersionName = version.Name
+		res.CurrentVersionID = &version.ID
+		res.CurrentVersionName = &version.Name
 	}
 
 	return res, nil

@@ -18,7 +18,7 @@ func AccessControl() echo.MiddlewareFunc {
 			}
 
 			appName := c.Param("app_name")
-			app, err := model.GetApplication(c.Request().Context(), appName)
+			app, err := model.GetApplicationByName(c.Request().Context(), appName)
 			if errors.Cause(err) == gorm.ErrRecordNotFound {
 				return c.NoContent(404)
 			}

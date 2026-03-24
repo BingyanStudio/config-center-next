@@ -9,8 +9,12 @@ import (
 )
 
 func GetVersions(c echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	var req param.ApplicationPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -35,8 +39,7 @@ func CreateVersion(c echo.Context) error {
 		return param.Error(c, 400, "", nil)
 	}
 
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -44,7 +47,7 @@ func CreateVersion(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	_, err = model.GetVersionByName(c.Request().Context(), app.ID, req.Name)
+	_, err = model.GetApplicationVersionByName(c.Request().Context(), app.ID, req.Name)
 	if err == nil {
 		return param.Error(c, 409, "version already exist", nil)
 	}
@@ -57,13 +60,13 @@ func CreateVersion(c echo.Context) error {
 		Name:          req.Name,
 		Comment:       &req.Comment,
 	}
-	if req.From == "" {
+	if req.FromVersionID == nil {
 		err = model.CreateVersion(c.Request().Context(), version)
 		if err != nil {
 			return param.Error(c, 500, "", err)
 		}
 	} else {
-		oldVersion, err := model.GetVersionByName(c.Request().Context(), app.ID, req.From)
+		oldVersion, err := model.GetApplicationVersionByID(c.Request().Context(), app.ID, *req.FromVersionID)
 		if errors.Cause(err) == gorm.ErrRecordNotFound {
 			return param.Error(c, 404, "old version not exist", nil)
 		}
@@ -81,8 +84,12 @@ func CreateVersion(c echo.Context) error {
 }
 
 func GetVersion(c echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	var req param.VersionPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -90,8 +97,7 @@ func GetVersion(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	versionName := c.Param("version_name")
-	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
+	version, err := model.GetApplicationVersionByID(c.Request().Context(), app.ID, req.VersionID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not exist", nil)
 	}
@@ -111,8 +117,7 @@ func UpdateVersion(c echo.Context) error {
 		return param.Error(c, 400, "", nil)
 	}
 
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -120,8 +125,7 @@ func UpdateVersion(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	versionName := c.Param("version_name")
-	version, err := model.GetVersionByName(c.Request().Context(), app.ID, versionName)
+	version, err := model.GetApplicationVersionByID(c.Request().Context(), app.ID, req.VersionID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "version not exist", nil)
 	}
@@ -131,7 +135,7 @@ func UpdateVersion(c echo.Context) error {
 
 	// check rename
 	if req.Name != "" && req.Name != version.Name {
-		_, err := model.GetVersionByName(c.Request().Context(), app.ID, req.Name)
+		_, err := model.GetApplicationVersionByName(c.Request().Context(), app.ID, req.Name)
 		if err == nil {
 			return param.Error(c, 409, "version already exist", nil)
 		}
@@ -140,11 +144,11 @@ func UpdateVersion(c echo.Context) error {
 		}
 	}
 
-	version = &model.Version{
+	d := &model.Version{
 		Name:    req.Name,
 		Comment: req.Comment,
 	}
-	err = model.UpdateVersion(c.Request().Context(), app.ID, versionName, version)
+	err = model.UpdateVersion(c.Request().Context(), app.ID, version.ID, d)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
@@ -153,8 +157,12 @@ func UpdateVersion(c echo.Context) error {
 }
 
 func DeleteVersion(c echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	var req param.VersionPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -162,8 +170,15 @@ func DeleteVersion(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	versionName := c.Param("version_name")
-	err = model.DeleteVersion(c.Request().Context(), app.ID, versionName)
+	version, err := model.GetApplicationVersionByID(c.Request().Context(), app.ID, req.VersionID)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "version not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	err = model.DeleteVersion(c.Request().Context(), app.ID, version.ID)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

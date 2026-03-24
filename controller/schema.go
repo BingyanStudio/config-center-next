@@ -10,8 +10,12 @@ import (
 )
 
 func GetSchemas(c echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	var req param.ApplicationPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -39,8 +43,7 @@ func CreateSchema(c echo.Context) error {
 		return param.Error(c, 400, "", nil)
 	}
 
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -48,7 +51,7 @@ func CreateSchema(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	_, err = model.GetSchemaByName(c.Request().Context(), app.ID, req.Name)
+	_, err = model.GetApplicationSchemaByName(c.Request().Context(), app.ID, req.Name)
 	if err == nil {
 		return param.Error(c, 409, "schema already exist", nil)
 	}
@@ -71,8 +74,12 @@ func CreateSchema(c echo.Context) error {
 }
 
 func GetSchema(c echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	var req param.SchemaPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -80,8 +87,7 @@ func GetSchema(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	schemaName := c.Param("schema_name")
-	schema, err := model.GetSchemaByName(c.Request().Context(), app.ID, schemaName)
+	schema, err := model.GetApplicationSchemaByID(c.Request().Context(), app.ID, req.SchemaID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "schema not exist", nil)
 	}
@@ -104,8 +110,7 @@ func UpdateSchema(c echo.Context) error {
 		return param.Error(c, 400, "schema is not valid", nil)
 	}
 
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -113,8 +118,7 @@ func UpdateSchema(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	schemaName := c.Param("schema_name")
-	schema, err := model.GetSchemaByName(c.Request().Context(), app.ID, schemaName)
+	schema, err := model.GetApplicationSchemaByID(c.Request().Context(), app.ID, req.SchemaID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "schema not exist", nil)
 	}
@@ -124,7 +128,7 @@ func UpdateSchema(c echo.Context) error {
 
 	// check rename
 	if req.Name != "" && req.Name != schema.Name {
-		_, err := model.GetSchemaByName(c.Request().Context(), app.ID, req.Name)
+		_, err := model.GetApplicationSchemaByName(c.Request().Context(), app.ID, req.Name)
 		if err == nil {
 			return param.Error(c, 409, "schema already exist", nil)
 		}
@@ -133,12 +137,12 @@ func UpdateSchema(c echo.Context) error {
 		}
 	}
 
-	schema = &model.Schema{
+	d := &model.Schema{
 		Name:    req.Name,
 		Value:   req.Value,
 		Comment: req.Comment,
 	}
-	err = model.UpdateSchema(c.Request().Context(), app.ID, schemaName, schema)
+	err = model.UpdateSchema(c.Request().Context(), app.ID, schema.ID, d)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
@@ -147,8 +151,12 @@ func UpdateSchema(c echo.Context) error {
 }
 
 func DeleteSchema(c echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	var req param.SchemaPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -156,8 +164,15 @@ func DeleteSchema(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	schemaName := c.Param("schema_name")
-	err = model.DeleteSchema(c.Request().Context(), app.ID, schemaName)
+	schema, err := model.GetApplicationSchemaByID(c.Request().Context(), app.ID, req.SchemaID)
+	if errors.Cause(err) == gorm.ErrRecordNotFound {
+		return param.Error(c, 404, "schema not exist", nil)
+	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	err = model.DeleteSchema(c.Request().Context(), app.ID, schema.ID)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

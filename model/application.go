@@ -32,10 +32,18 @@ func GetApplications(ctx context.Context) ([]Application, error) {
 	return apps, nil
 }
 
-func GetApplication(ctx context.Context, name string) (*Application, error) {
+func GetApplicationByName(ctx context.Context, name string) (*Application, error) {
 	app, err := gorm.G[Application](db).Where("name = ?", name).First(ctx)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to get application")
+		return nil, errors.Wrap(err, "failed to get application by name")
+	}
+	return &app, nil
+}
+
+func GetApplicationByID(ctx context.Context, id uint) (*Application, error) {
+	app, err := gorm.G[Application](db).Where("id = ?", id).First(ctx)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to get application by id")
 	}
 	return &app, nil
 }
@@ -66,8 +74,8 @@ func CreateApplicationWithDefaultVersion(ctx context.Context, app *Application, 
 	return nil
 }
 
-func UpdateApplication(ctx context.Context, name string, app *Application) error {
-	_, err := gorm.G[Application](db).Where("name = ?", name).Updates(ctx, *app)
+func UpdateApplication(ctx context.Context, id uint, d *Application) error {
+	_, err := gorm.G[Application](db).Where("id = ?", id).Updates(ctx, *d)
 	if err != nil {
 		return errors.Wrap(err, "failed to update application")
 	}
@@ -75,8 +83,8 @@ func UpdateApplication(ctx context.Context, name string, app *Application) error
 	return nil
 }
 
-func DeleteApplication(ctx context.Context, name string) error {
-	_, err := gorm.G[Application](db).Where("name = ?", name).Delete(ctx)
+func DeleteApplication(ctx context.Context, id uint) error {
+	_, err := gorm.G[Application](db).Where("id = ?", id).Delete(ctx)
 	if err != nil {
 		return errors.Wrap(err, "failed to delete application")
 	}

@@ -9,15 +9,15 @@ import (
 )
 
 type Config struct {
-	ID        uint      `json:"-" gorm:"primarykey"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-	VersionID uint      `json:"-"`
-	Name      string    `json:"name"`
-	Type      string    `json:"type"`
-	SchemaID  *uint     `json:"-"`
-	Value     *string   `json:"value"`
-	Comment   *string   `json:"comment"`
+	ID        uint `gorm:"primarykey"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	VersionID uint
+	Name      string
+	Type      string
+	SchemaID  *uint
+	Value     *string
+	Comment   *string
 }
 
 func GetConfigs(ctx context.Context, versionID uint) ([]Config, error) {
@@ -28,8 +28,16 @@ func GetConfigs(ctx context.Context, versionID uint) ([]Config, error) {
 	return configs, nil
 }
 
-func GetConfig(ctx context.Context, versionID uint, name string) (*Config, error) {
+func GetVersionConfigByName(ctx context.Context, versionID uint, name string) (*Config, error) {
 	config, err := gorm.G[Config](db).Where("version_id = ? AND name = ?", versionID, name).First(ctx)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to get config")
+	}
+	return &config, nil
+}
+
+func GetVersionConfigByID(ctx context.Context, versionID uint, configID uint) (*Config, error) {
+	config, err := gorm.G[Config](db).Where("version_id = ? AND id = ?", versionID, configID).First(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get config")
 	}
@@ -45,8 +53,8 @@ func CreateConfig(ctx context.Context, config *Config) error {
 	return nil
 }
 
-func UpdateConfig(ctx context.Context, versionID uint, name string, config *Config) error {
-	_, err := gorm.G[Config](db).Where("version_id = ? AND name = ?", versionID, name).Updates(ctx, *config)
+func UpdateConfig(ctx context.Context, versionID uint, configID uint, d *Config) error {
+	_, err := gorm.G[Config](db).Where("version_id = ? AND id = ?", versionID, configID).Updates(ctx, *d)
 	if err != nil {
 		return errors.Wrap(err, "failed to update config")
 	}
@@ -54,8 +62,8 @@ func UpdateConfig(ctx context.Context, versionID uint, name string, config *Conf
 	return nil
 }
 
-func DeleteConfig(ctx context.Context, versionID uint, name string) error {
-	_, err := gorm.G[Config](db).Where("version_id = ? AND name = ?", versionID, name).Delete(ctx)
+func DeleteConfig(ctx context.Context, versionID uint, configID uint) error {
+	_, err := gorm.G[Config](db).Where("version_id = ? AND id = ?", versionID, configID).Delete(ctx)
 	if err != nil {
 		return errors.Wrap(err, "failed to delete config")
 	}

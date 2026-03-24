@@ -9,7 +9,7 @@ import (
 )
 
 type Schema struct {
-	ID            uint      `json:"-" gorm:"primarykey"`
+	ID            uint      `json:"id" gorm:"primarykey"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 	ApplicationID uint      `json:"-"`
@@ -26,7 +26,7 @@ func GetSchemas(ctx context.Context, appID uint) ([]Schema, error) {
 	return schemas, nil
 }
 
-func GetSchemaByName(ctx context.Context, appID uint, schemaName string) (*Schema, error) {
+func GetApplicationSchemaByName(ctx context.Context, appID uint, schemaName string) (*Schema, error) {
 	schema, err := gorm.G[Schema](db).Where("application_id = ? AND name = ?", appID, schemaName).First(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get schema by name")
@@ -34,8 +34,16 @@ func GetSchemaByName(ctx context.Context, appID uint, schemaName string) (*Schem
 	return &schema, nil
 }
 
-func GetSchemaById(ctx context.Context, schemaID uint) (*Schema, error) {
-	schema, err := gorm.G[Schema](db).Where("id = ?", schemaID).First(ctx)
+func GetApplicationSchemaByID(ctx context.Context, appID uint, schemaID uint) (*Schema, error) {
+	schema, err := gorm.G[Schema](db).Where("application_id = ? AND id = ?", appID, schemaID).First(ctx)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to get schema by name")
+	}
+	return &schema, nil
+}
+
+func GetSchemaById(ctx context.Context, id uint) (*Schema, error) {
+	schema, err := gorm.G[Schema](db).Where("id = ?", id).First(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get schema by id")
 	}
@@ -50,16 +58,16 @@ func CreateSchema(ctx context.Context, schema *Schema) error {
 	return nil
 }
 
-func UpdateSchema(ctx context.Context, appID uint, schemaName string, schema *Schema) error {
-	_, err := gorm.G[Schema](db).Where("application_id = ? AND name = ?", appID, schemaName).Updates(ctx, *schema)
+func UpdateSchema(ctx context.Context, appID uint, schemaID uint, d *Schema) error {
+	_, err := gorm.G[Schema](db).Where("application_id = ? AND id = ?", appID, schemaID).Updates(ctx, *d)
 	if err != nil {
 		return errors.Wrap(err, "failed to update schema")
 	}
 	return nil
 }
 
-func DeleteSchema(ctx context.Context, appID uint, schemaName string) error {
-	_, err := gorm.G[Schema](db).Where("application_id = ? AND name = ?", appID, schemaName).Delete(ctx)
+func DeleteSchema(ctx context.Context, appID uint, schemaID uint) error {
+	_, err := gorm.G[Schema](db).Where("application_id = ? AND id = ?", appID, schemaID).Delete(ctx)
 	if err != nil {
 		return errors.Wrap(err, "failed to delete schema")
 	}

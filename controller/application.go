@@ -55,8 +55,12 @@ func CreateApplication(c echo.Context) error {
 }
 
 func GetApplication(c echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	var req param.ApplicationPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -73,7 +77,6 @@ func GetApplication(c echo.Context) error {
 }
 
 func UpdateApplication(c echo.Context) error {
-	appName := c.Param("app_name")
 	var req param.UpdateApplicationRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -82,7 +85,7 @@ func UpdateApplication(c echo.Context) error {
 		return param.Error(c, 400, "", nil)
 	}
 
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
@@ -90,17 +93,17 @@ func UpdateApplication(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	newApp := &model.Application{
+	d := &model.Application{
 		Name:          req.Name,
 		K8sNamespace:  req.K8sNamespace,
 		K8sDeployment: req.K8sDeployment,
 		Comment:       req.Comment,
 	}
 	if req.AllowExternal != nil {
-		newApp.AllowExternal = req.AllowExternal
+		d.AllowExternal = req.AllowExternal
 	}
-	if req.CurrentVersionName != "" {
-		version, err := model.GetVersionByName(c.Request().Context(), app.ID, req.CurrentVersionName)
+	if req.CurrentVersionID != nil {
+		version, err := model.GetApplicationVersionByID(c.Request().Context(), app.ID, *req.CurrentVersionID)
 		if errors.Cause(err) == gorm.ErrRecordNotFound {
 			return param.Error(c, 404, "version not exist", nil)
 		}
@@ -109,10 +112,10 @@ func UpdateApplication(c echo.Context) error {
 		}
 
 		if app.CurrentVersionID == nil || version.ID != *app.CurrentVersionID {
-			newApp.CurrentVersionID = &version.ID
+			d.CurrentVersionID = &version.ID
 		}
 	}
-	err = model.UpdateApplication(c.Request().Context(), appName, newApp)
+	err = model.UpdateApplication(c.Request().Context(), app.ID, d)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
 		return param.Error(c, 409, "application already exist", nil)
 	}
@@ -124,11 +127,20 @@ func UpdateApplication(c echo.Context) error {
 }
 
 func DeleteApplication(c echo.Context) error {
-	appName := c.Param("app_name")
-	err := model.DeleteApplication(c.Request().Context(), appName)
+	var req param.ApplicationPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}
+	if err != nil {
+		return param.Error(c, 500, "", err)
+	}
+
+	err = model.DeleteApplication(c.Request().Context(), app.ID)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
@@ -137,8 +149,12 @@ func DeleteApplication(c echo.Context) error {
 }
 
 func RestartApplication(c echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplication(c.Request().Context(), appName)
+	var req param.ApplicationPathParams
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
 		return param.Error(c, 404, "application not exist", nil)
 	}

@@ -9,33 +9,38 @@ import (
 )
 
 type CreateConfigRequest struct {
-	Name       string `json:"name" validate:"required"`
-	Value      string `json:"value"`
-	Type       string `json:"type" validate:"required"`
-	SchemaName string `json:"schema_name"`
-	Comment    string `json:"comment"`
+	VersionPathParams
+	Name     string `json:"name" validate:"required"`
+	Value    string `json:"value"`
+	Type     string `json:"type" validate:"required"`
+	SchemaID *uint  `json:"schema_id"`
+	Comment  string `json:"comment"`
 }
 
 type UpdateConfigRequest struct {
-	Name       string  `json:"name"`
-	Value      *string `json:"value"`
-	Type       string  `json:"type"`
-	SchemaName string  `json:"schema_name"`
-	Comment    *string `json:"comment"`
+	ConfigPathParams
+	Name     string  `json:"name"`
+	Value    *string `json:"value"`
+	Type     string  `json:"type"`
+	SchemaID *uint   `json:"schema_id"`
+	Comment  *string `json:"comment"`
 }
 
 type GetConfigResponse struct {
+	ID         uint      `json:"id"`
 	CreatedAt  time.Time `json:"created_at"`
 	UpdatedAt  time.Time `json:"updated_at"`
 	Name       string    `json:"name"`
 	Type       string    `json:"type"`
-	SchemaName string    `json:"schema_name"`
+	SchemaID   *uint     `json:"schema_id"`
+	SchemaName *string   `json:"schema_name"`
 	Value      string    `json:"value"`
 	Comment    string    `json:"comment"`
 }
 
 func ToGetConfigResponse(ctx context.Context, config model.Config) (*GetConfigResponse, error) {
 	res := &GetConfigResponse{
+		ID:        config.ID,
 		CreatedAt: config.CreatedAt,
 		UpdatedAt: config.UpdatedAt,
 		Name:      config.Name,
@@ -53,7 +58,8 @@ func ToGetConfigResponse(ctx context.Context, config model.Config) (*GetConfigRe
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to make get config response")
 		}
-		res.SchemaName = schema.Name
+		res.SchemaID = &schema.ID
+		res.SchemaName = &schema.Name
 	}
 
 	return res, nil
