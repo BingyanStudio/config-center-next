@@ -10,7 +10,7 @@ import (
 )
 
 func GetConfigs(c echo.Context) error {
-	var req param.VersionPathParams
+	var req param.GetConfigsRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
@@ -31,7 +31,13 @@ func GetConfigs(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	configs, err := model.GetConfigs(c.Request().Context(), version.ID)
+	queryFliter, err := req.ToQueryFilter()
+	if err != nil {
+		// TODO: detailed information
+		return param.Error(c, 400, "", nil)
+	}
+
+	configs, err := model.GetConfigs(c.Request().Context(), version.ID, *queryFliter)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

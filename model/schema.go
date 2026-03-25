@@ -18,8 +18,8 @@ type Schema struct {
 	Comment       *string   `json:"comment"`
 }
 
-func GetSchemas(ctx context.Context, appID uint) ([]Schema, error) {
-	schemas, err := gorm.G[Schema](db).Where("application_id = ?", appID).Find(ctx)
+func GetSchemas(ctx context.Context, appID uint, fliter QueryFilter) ([]Schema, error) {
+	schemas, err := BuildQuery[Schema](db, fliter).Where("application_id = ?", appID).Find(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get schemas")
 	}

@@ -20,8 +20,8 @@ type Version struct {
 	Configs []Config `json:"-" gorm:"constraint:OnDelete:CASCADE;"`
 }
 
-func GetVersions(ctx context.Context, applicationID uint) ([]Version, error) {
-	versions, err := gorm.G[Version](db).Where("application_id = ?", applicationID).Find(ctx)
+func GetVersions(ctx context.Context, appID uint, fliter QueryFilter) ([]Version, error) {
+	versions, err := BuildQuery[Version](db, fliter).Where("application_id = ?", appID).Find(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get versions")
 	}
@@ -29,8 +29,8 @@ func GetVersions(ctx context.Context, applicationID uint) ([]Version, error) {
 	return versions, nil
 }
 
-func GetApplicationVersionByName(ctx context.Context, applicationID uint, name string) (*Version, error) {
-	version, err := gorm.G[Version](db).Where("application_id = ? AND name = ?", applicationID, name).First(ctx)
+func GetApplicationVersionByName(ctx context.Context, appID uint, name string) (*Version, error) {
+	version, err := gorm.G[Version](db).Where("application_id = ? AND name = ?", appID, name).First(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get version by name")
 	}
@@ -38,8 +38,8 @@ func GetApplicationVersionByName(ctx context.Context, applicationID uint, name s
 	return &version, nil
 }
 
-func GetApplicationVersionByID(ctx context.Context, applicationID uint, versionID uint) (*Version, error) {
-	version, err := gorm.G[Version](db).Where("application_id = ? AND id = ?", applicationID, versionID).First(ctx)
+func GetApplicationVersionByID(ctx context.Context, appID uint, versionID uint) (*Version, error) {
+	version, err := gorm.G[Version](db).Where("application_id = ? AND id = ?", appID, versionID).First(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get version by name")
 	}
@@ -99,8 +99,8 @@ func CreateVersionFromOld(ctx context.Context, version *Version, oldVersion *Ver
 	return nil
 }
 
-func UpdateVersion(ctx context.Context, applicationID uint, versionID uint, d *Version) error {
-	_, err := gorm.G[Version](db).Where("application_id = ? AND id = ?", applicationID, versionID).Updates(ctx, *d)
+func UpdateVersion(ctx context.Context, appID uint, versionID uint, d *Version) error {
+	_, err := gorm.G[Version](db).Where("application_id = ? AND id = ?", appID, versionID).Updates(ctx, *d)
 	if err != nil {
 		return errors.Wrap(err, "failed to update version")
 	}
@@ -108,14 +108,14 @@ func UpdateVersion(ctx context.Context, applicationID uint, versionID uint, d *V
 	return nil
 }
 
-func DeleteVersion(ctx context.Context, applicationID uint, versionID uint) error {
+func DeleteVersion(ctx context.Context, appID uint, versionID uint) error {
 	if err := db.Transaction(func(tx *gorm.DB) error {
-		version, err := gorm.G[Version](tx).Where("application_id = ? AND id = ?", applicationID, versionID).First(ctx)
+		version, err := gorm.G[Version](tx).Where("application_id = ? AND id = ?", appID, versionID).First(ctx)
 		if err != nil {
 			return errors.Wrap(err, "failed to get version record")
 		}
 
-		app, err := gorm.G[Application](tx).Where("id = ?", applicationID).First(ctx)
+		app, err := gorm.G[Application](tx).Where("id = ?", appID).First(ctx)
 		if err != nil {
 			return errors.Wrap(err, "failed to get application record")
 		}

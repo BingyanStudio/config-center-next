@@ -9,7 +9,7 @@ import (
 )
 
 func GetVersions(c echo.Context) error {
-	var req param.ApplicationPathParams
+	var req param.GetVersionsRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
@@ -22,7 +22,13 @@ func GetVersions(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	versions, err := model.GetVersions(c.Request().Context(), app.ID)
+	queryFliter, err := req.ToQueryFilter()
+	if err != nil {
+		// TODO: detailed information
+		return param.Error(c, 400, "", nil)
+	}
+
+	versions, err := model.GetVersions(c.Request().Context(), app.ID, *queryFliter)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

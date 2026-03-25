@@ -8,6 +8,14 @@ import (
 	"github.com/go-playground/errors/v5"
 )
 
+type GetConfigsRequest struct {
+	VersionPathParams
+	Name string `query:"name"`
+	Type string `query:"type"`
+	OrderParams
+	PaginationParams
+}
+
 type CreateConfigRequest struct {
 	VersionPathParams
 	Name     string `json:"name" validate:"required"`
@@ -63,4 +71,36 @@ func ToGetConfigResponse(ctx context.Context, config model.Config) (*GetConfigRe
 	}
 
 	return res, nil
+}
+
+var configOrderAllowFields = map[string]bool{
+	"name":       true,
+	"type":       true,
+	"created_at": true,
+	"updated_at": true,
+}
+
+func (req GetConfigsRequest) ToQueryFilter() (*model.QueryFilter, error) {
+	fliter := model.QueryFilter{
+		Where: map[string]any{},
+	}
+
+	if req.Name != "" {
+		fliter.Where["name"] = req.Name
+	}
+	if req.Type != "" {
+		fliter.Where["type"] = req.Type
+	}
+
+	err := ApplyOrderParams(req.OrderParams, &fliter, configOrderAllowFields)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to apply order params")
+	}
+
+	err = ApplyPaginationParams(req.PaginationParams, &fliter)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to apply pagination params")
+	}
+
+	return &fliter, nil
 }

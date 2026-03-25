@@ -8,6 +8,13 @@ import (
 	"github.com/go-playground/errors/v5"
 )
 
+type GetApplicationsRequest struct {
+	Name          string `query:"name"`
+	AllowExternal *bool  `query:"allow_external"`
+	OrderParams
+	PaginationParams
+}
+
 type CreateApplicationRequest struct {
 	Name               string `json:"name" validate:"required"`
 	DefaultVersionName string `json:"default_version_name" validate:"required"`
@@ -62,4 +69,36 @@ func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*Get
 	}
 
 	return res, nil
+}
+
+var appOrderAllowFields = map[string]bool{
+	"name":           true,
+	"allow_external": true,
+	"created_at":     true,
+	"updated_at":     true,
+}
+
+func (req GetApplicationsRequest) ToQueryFilter() (*model.QueryFilter, error) {
+	fliter := model.QueryFilter{
+		Where: map[string]any{},
+	}
+
+	if req.Name != "" {
+		fliter.Where["name"] = req.Name
+	}
+	if req.AllowExternal != nil {
+		fliter.Where["allow_external"] = req.AllowExternal
+	}
+
+	err := ApplyOrderParams(req.OrderParams, &fliter, appOrderAllowFields)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to apply order params")
+	}
+
+	err = ApplyPaginationParams(req.PaginationParams, &fliter)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to apply pagination params")
+	}
+
+	return &fliter, nil
 }

@@ -20,8 +20,8 @@ type Config struct {
 	Comment   *string
 }
 
-func GetConfigs(ctx context.Context, versionID uint) ([]Config, error) {
-	configs, err := gorm.G[Config](db).Where("version_id = ?", versionID).Find(ctx)
+func GetConfigs(ctx context.Context, versionID uint, fliter QueryFilter) ([]Config, error) {
+	configs, err := BuildQuery[Config](db, fliter).Where("version_id = ?", versionID).Find(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get configs")
 	}

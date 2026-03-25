@@ -1,5 +1,17 @@
 package param
 
+import (
+	"github.com/BingyanStudio/config-center-next/model"
+	"github.com/go-playground/errors/v5"
+)
+
+type GetSchemasRequest struct {
+	ApplicationPathParams
+	Name string `query:"name"`
+	OrderParams
+	PaginationParams
+}
+
 type CreateSchemaRequest struct {
 	ApplicationPathParams
 	Name    string `json:"name" validate:"required"`
@@ -12,4 +24,32 @@ type UpdateSchemaRequest struct {
 	Name    string  `json:"name"`
 	Value   string  `json:"value"`
 	Comment *string `json:"comment"`
+}
+
+var schemaOrderAllowFields = map[string]bool{
+	"name":       true,
+	"created_at": true,
+	"updated_at": true,
+}
+
+func (req GetSchemasRequest) ToQueryFilter() (*model.QueryFilter, error) {
+	fliter := model.QueryFilter{
+		Where: map[string]any{},
+	}
+
+	if req.Name != "" {
+		fliter.Where["name"] = req.Name
+	}
+
+	err := ApplyOrderParams(req.OrderParams, &fliter, schemaOrderAllowFields)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to apply order params")
+	}
+
+	err = ApplyPaginationParams(req.PaginationParams, &fliter)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to apply pagination params")
+	}
+
+	return &fliter, nil
 }

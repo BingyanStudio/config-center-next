@@ -10,7 +10,18 @@ import (
 )
 
 func GetApplications(c echo.Context) error {
-	apps, err := model.GetApplications(c.Request().Context())
+	var req param.GetApplicationsRequest
+	if err := c.Bind(&req); err != nil {
+		return param.Error(c, 400, "", nil)
+	}
+
+	queryFliter, err := req.ToQueryFilter()
+	if err != nil {
+		// TODO: detailed information
+		return param.Error(c, 400, "", nil)
+	}
+
+	apps, err := model.GetApplications(c.Request().Context(), *queryFliter)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

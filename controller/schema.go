@@ -10,7 +10,7 @@ import (
 )
 
 func GetSchemas(c echo.Context) error {
-	var req param.ApplicationPathParams
+	var req param.GetSchemasRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
@@ -23,7 +23,13 @@ func GetSchemas(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	schemas, err := model.GetSchemas(c.Request().Context(), app.ID)
+	queryFliter, err := req.ToQueryFilter()
+	if err != nil {
+		// TODO: detailed information
+		return param.Error(c, 400, "", nil)
+	}
+
+	schemas, err := model.GetSchemas(c.Request().Context(), app.ID, *queryFliter)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

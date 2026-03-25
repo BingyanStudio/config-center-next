@@ -24,8 +24,8 @@ type Application struct {
 	Schemas  []Schema  `gorm:"constraint:OnDelete:CASCADE;"`
 }
 
-func GetApplications(ctx context.Context) ([]Application, error) {
-	apps, err := gorm.G[Application](db).Find(ctx)
+func GetApplications(ctx context.Context, fliter QueryFilter) ([]Application, error) {
+	apps, err := BuildQuery[Application](db, fliter).Find(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to get application")
 	}

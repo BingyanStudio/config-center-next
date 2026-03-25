@@ -1,6 +1,8 @@
 package param
 
 import (
+	"strings"
+
 	"github.com/labstack/echo/v4"
 	"github.com/sirupsen/logrus"
 )
@@ -20,4 +22,24 @@ func Error(c echo.Context, code int, message string, err error) error {
 		logrus.Error(err)
 	}
 	return c.JSON(code, Response{Code: code, Message: message})
+}
+
+func ParseOrderString(s string, allowFields map[string]bool) map[string]bool {
+	res := map[string]bool{}
+	for field := range strings.SplitSeq(s, ",") {
+		if len(field) == 0 {
+			return nil
+		}
+		isDesc := false
+		if field[0] == '-' {
+			isDesc = true
+			field = field[1:]
+		}
+		if !allowFields[field] {
+			return nil
+		}
+		res[field] = isDesc
+	}
+
+	return res
 }
