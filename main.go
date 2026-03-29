@@ -1,16 +1,20 @@
 package main
 
 import (
-	"github.com/BingyanStudio/config-center-next/middleware"
+	mymw "github.com/BingyanStudio/config-center-next/middleware"
 	"github.com/BingyanStudio/config-center-next/router"
 	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
 	"github.com/sirupsen/logrus"
 )
 
 func main() {
 	e := echo.New()
 
-	e.Use(middleware.Logger())
+	e.Use(middleware.CORS())
+	e.Use(middleware.RequestID())
+	e.Use(middleware.Gzip())
+	e.Use(mymw.Logger())
 
 	e.IPExtractor = echo.ExtractIPFromXFFHeader()
 
