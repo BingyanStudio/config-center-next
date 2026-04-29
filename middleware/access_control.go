@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"github.com/BingyanStudio/config-center-next/controller/param"
 	"github.com/BingyanStudio/config-center-next/model"
 	"github.com/BingyanStudio/config-center-next/utils"
 	"github.com/go-playground/errors/v5"
@@ -20,14 +21,14 @@ func AccessControl() echo.MiddlewareFunc {
 			appName := c.Param("app_name")
 			app, err := model.GetApplicationByName(c.Request().Context(), appName)
 			if errors.Cause(err) == gorm.ErrRecordNotFound {
-				return c.NoContent(404)
+				return param.Error(c, 403, "access denied", nil)
 			}
 			if err != nil {
-				return c.NoContent(500)
+				return param.Error(c, 500, "", nil)
 			}
 
 			if !*app.AllowExternal {
-				return c.NoContent(403)
+				return param.Error(c, 403, "access denied", nil)
 			}
 
 			return next(c)
