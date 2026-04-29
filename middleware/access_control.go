@@ -15,6 +15,7 @@ func AccessControl() echo.MiddlewareFunc {
 			clientIP := c.RealIP()
 
 			if utils.IsInternalIP(clientIP) {
+				c.Set("from_cluster", true)
 				return next(c)
 			}
 
@@ -31,6 +32,7 @@ func AccessControl() echo.MiddlewareFunc {
 				return param.Error(c, 403, "access denied", nil)
 			}
 
+			c.Set("from_cluster", false)
 			return next(c)
 		}
 	}

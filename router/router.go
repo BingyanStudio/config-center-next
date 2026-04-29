@@ -13,6 +13,7 @@ func InitRouter(e *echo.Echo) {
 
 	clientGroup := e.Group("/client", middleware.AccessControl())
 	clientGroup.GET("/:app_name", controller.ClientGetConfigs)
+	clientGroup.POST("/:app_name/restart", controller.ClientRestartApplication)
 	clientGroup.GET("/:app_name/:config_name", controller.ClientGetConfig)
 	clientGroup.GET("/:app_name/:config_name/raw", controller.ClientGetConfigRaw)
 
