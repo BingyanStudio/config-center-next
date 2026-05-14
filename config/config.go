@@ -12,7 +12,7 @@ type AppConfig struct {
 	OidcID          string `validate:"required"`
 	OidcSecret      string `validate:"required"`
 	OidcRedirectURL string `validate:"required"`
-	JwtSecret       []byte `validate:"required"`
+	JwtSecret       []byte `validate:"required,min=1"`
 	Debug           bool
 }
 
@@ -33,5 +33,9 @@ func init() {
 
 	if err := v.Struct(C); err != nil {
 		logrus.Fatalf("failed to validate config: \n%v", err)
+	}
+
+	if len(C.JwtSecret) < 32 {
+		logrus.Warn("jwt secret length less than 32")
 	}
 }
