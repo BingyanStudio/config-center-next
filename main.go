@@ -16,7 +16,7 @@ func main() {
 	e.Use(middleware.Gzip())
 	e.Use(mymw.Logger())
 
-	e.IPExtractor = echo.ExtractIPFromXFFHeader()
+	e.IPExtractor = echo.ExtractIPFromRealIPHeader()
 
 	e.GET("/health", func(c echo.Context) error {
 		return c.String(200, "ok")
