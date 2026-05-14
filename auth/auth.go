@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/BingyanStudio/config-center-next/config"
@@ -23,6 +24,10 @@ func GetToken(code string) (*string, error) {
 	tokens, err := oidcClient.RetrieveTokens(code)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to retrieve tokens")
+	}
+
+	if tokens.IDTokenClaims.Audience != config.C.OidcID {
+		return nil, fmt.Errorf("unexpected audience: %s", tokens.IDTokenClaims.Audience)
 	}
 
 	claims := jwt.RegisteredClaims{
