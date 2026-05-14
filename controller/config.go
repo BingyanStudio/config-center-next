@@ -108,7 +108,7 @@ func CreateConfig(c echo.Context) error {
 			return param.Error(c, 500, "", err)
 		}
 
-		vaild, _, err := utils.ValidateConfig(req.Type, req.Value, schema.Value)
+		vaild, err := utils.ValidateConfig(req.Type, req.Value, schema.Value)
 		if err != nil {
 			return param.Error(c, 500, "", err)
 		}
@@ -252,7 +252,7 @@ func UpdateConfig(c echo.Context) error {
 	}
 
 	if needValidate {
-		vaild, _, err := utils.ValidateConfig(configType, configValue, schemaValue)
+		vaild, err := utils.ValidateConfig(configType, configValue, schemaValue)
 		if err != nil {
 			return param.Error(c, 500, "", err)
 		}
