@@ -17,7 +17,7 @@ func InitRouter(e *echo.Echo) {
 	clientGroup.GET("/:app_name/:config_name", controller.ClientGetConfig)
 	clientGroup.GET("/:app_name/:config_name/raw", controller.ClientGetConfigRaw)
 
-	e.POST("/login", controller.Login)
+	e.POST("/login", controller.Login, middleware.LoginRateLimiter())
 
 	adminGroup := e.Group("/admin", middleware.AdminAuth())
 
