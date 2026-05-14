@@ -3,15 +3,16 @@ package config
 import (
 	"os"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/sirupsen/logrus"
 )
 
 type AppConfig struct {
-	DSN             string
-	OidcID          string
-	OidcSecret      string
-	OidcRedirectURL string
-	JwtSecret       []byte
+	DSN             string `validate:"required"`
+	OidcID          string `validate:"required"`
+	OidcSecret      string `validate:"required"`
+	OidcRedirectURL string `validate:"required"`
+	JwtSecret       []byte `validate:"required"`
 	Debug           bool
 }
 
@@ -27,7 +28,10 @@ func init() {
 		JwtSecret:       []byte(os.Getenv("JWT_SECRET")),
 		Debug:           debug,
 	}
-	if C.DSN == "" || C.OidcID == "" || C.OidcSecret == "" || C.OidcRedirectURL == "" || len(C.JwtSecret) == 0 {
-		logrus.Fatalf("missing env: %+v", C)
+
+	v := validator.New()
+
+	if err := v.Struct(C); err != nil {
+		logrus.Fatalf("failed to validate config: \n%v", err)
 	}
 }
