@@ -46,7 +46,7 @@ func CreateSchema(c echo.Context) error {
 		return param.Error(c, 400, "", nil)
 	}
 	if !utils.IsValidSchema(req.Value) {
-		return param.Error(c, 400, "", nil)
+		return param.Error(c, 400, "schema is not valid", nil)
 	}
 
 	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
@@ -112,7 +112,7 @@ func UpdateSchema(c echo.Context) error {
 	if err := c.Validate(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
-	if !utils.IsValidSchema(req.Value) {
+	if req.Value != "" && !utils.IsValidSchema(req.Value) {
 		return param.Error(c, 400, "schema is not valid", nil)
 	}
 
