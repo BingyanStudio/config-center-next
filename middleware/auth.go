@@ -11,5 +11,6 @@ func AdminAuth() echo.MiddlewareFunc {
 	return echojwt.WithConfig(echojwt.Config{
 		NewClaimsFunc: func(c echo.Context) jwt.Claims { return new(jwt.RegisteredClaims) },
 		SigningKey:    config.C.JwtSecret,
+		SigningMethod: "HS256",
 	})
 }
