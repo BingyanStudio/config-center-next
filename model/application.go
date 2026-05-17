@@ -14,10 +14,10 @@ type Application struct {
 	UpdatedAt        time.Time
 	Name             string `gorm:"unique"`
 	CurrentVersionID *uint
-	AllowExternal    *bool
-	K8sNamespace     *string
-	K8sDeployment    *string
-	Comment          *string
+	AllowExternal    *bool   `gorm:"not null;default:false"`
+	K8sNamespace     *string `gorm:"not null;default:''"`
+	K8sDeployment    *string `gorm:"not null;default:''"`
+	Comment          *string `gorm:"not null;default:''"`
 
 	// for association only, never read or written
 	Versions []Version `gorm:"constraint:OnDelete:CASCADE;"`

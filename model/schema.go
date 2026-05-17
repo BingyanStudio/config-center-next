@@ -15,7 +15,7 @@ type Schema struct {
 	ApplicationID uint      `json:"-"`
 	Name          string    `json:"name"`
 	Value         string    `json:"value"`
-	Comment       *string   `json:"comment"`
+	Comment       *string   `json:"comment" gorm:"not null;default:''"`
 }
 
 func GetSchemas(ctx context.Context, appID uint, fliter QueryFilter) ([]Schema, error) {

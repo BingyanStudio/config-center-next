@@ -14,7 +14,7 @@ type Version struct {
 	UpdatedAt     time.Time `json:"updated_at"`
 	ApplicationID uint      `json:"-"`
 	Name          string    `json:"name"`
-	Comment       *string   `json:"comment"`
+	Comment       *string   `json:"comment" gorm:"not null;default:''"`
 
 	// for association only, never read or written
 	Configs []Config `json:"-" gorm:"constraint:OnDelete:CASCADE;"`

@@ -16,8 +16,8 @@ type Config struct {
 	Name      string
 	Type      string
 	SchemaID  *uint
-	Value     *string
-	Comment   *string
+	Value     *string `gorm:"not null;default:''"`
+	Comment   *string `gorm:"not null;default:''"`
 }
 
 func GetConfigs(ctx context.Context, versionID uint, fliter QueryFilter) ([]Config, error) {

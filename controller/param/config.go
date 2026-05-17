@@ -53,14 +53,10 @@ func ToGetConfigResponse(ctx context.Context, config model.Config) (*GetConfigRe
 		UpdatedAt: config.UpdatedAt,
 		Name:      config.Name,
 		Type:      config.Type,
+		Value:     *config.Value,
+		Comment:   *config.Comment,
 	}
 
-	if config.Value != nil {
-		res.Value = *config.Value
-	}
-	if config.Comment != nil {
-		res.Comment = *config.Comment
-	}
 	if config.SchemaID != nil {
 		schema, err := model.GetSchemaById(ctx, *config.SchemaID)
 		if err != nil {
