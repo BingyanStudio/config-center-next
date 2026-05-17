@@ -8,7 +8,7 @@ import (
 	"github.com/go-playground/errors/v5"
 	"github.com/pelletier/go-toml/v2"
 	"github.com/santhosh-tekuri/jsonschema/v6"
-	"go.yaml.in/yaml/v2"
+	"go.yaml.in/yaml/v4"
 )
 
 type SchemaError struct {
