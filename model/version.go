@@ -81,6 +81,8 @@ func CreateVersionFromOld(ctx context.Context, version *Version, oldVersion *Ver
 			configs[i] = Config{
 				VersionID: version.ID,
 				Name:      configs[i].Name,
+				Type:      configs[i].Type,
+				SchemaID:  configs[i].SchemaID,
 				Value:     configs[i].Value,
 				Comment:   configs[i].Comment,
 			}

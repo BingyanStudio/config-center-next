@@ -30,7 +30,7 @@ type UpdateConfigRequest struct {
 	Name     string  `json:"name"`
 	Value    *string `json:"value"`
 	Type     string  `json:"type"`
-	SchemaID *uint   `json:"schema_id"`
+	SchemaID **uint  `json:"schema_id"`
 	Comment  *string `json:"comment"`
 }
 

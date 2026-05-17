@@ -236,17 +236,25 @@ func UpdateConfig(c echo.Context) error {
 	}
 
 	schemaValue := ""
+	clearSchema := false
 	if req.SchemaID != nil {
-		schema, err := model.GetApplicationSchemaByID(c.Request().Context(), app.ID, *req.SchemaID)
-		if errors.Cause(err) == gorm.ErrRecordNotFound {
-			return param.Error(c, 404, "schema not exist", nil)
+		pSchemaID := *req.SchemaID
+		if pSchemaID != nil {
+			schema, err := model.GetApplicationSchemaByID(c.Request().Context(), app.ID, *pSchemaID)
+			if errors.Cause(err) == gorm.ErrRecordNotFound {
+				return param.Error(c, 404, "schema not exist", nil)
+			}
+			if err != nil {
+				return param.Error(c, 500, "", err)
+			}
+
+			d.SchemaID = &schema.ID
+
+			schemaValue = schema.Value
+			needValidate = true
+		} else {
+			clearSchema = true
 		}
-		if err != nil {
-			return param.Error(c, 500, "", err)
-		}
-		schemaValue = schema.Value
-		d.SchemaID = &schema.ID
-		needValidate = true
 	} else if config.SchemaID != nil {
 		schema, err := model.GetSchemaById(c.Request().Context(), *config.SchemaID)
 		if err != nil {
@@ -269,7 +277,7 @@ func UpdateConfig(c echo.Context) error {
 		}
 	}
 
-	err = model.UpdateConfig(c.Request().Context(), version.ID, config.ID, d)
+	err = model.UpdateConfig(c.Request().Context(), version.ID, config.ID, clearSchema, d)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
