@@ -1,8 +1,8 @@
 package controller
 
 import (
-	"github.com/BingyanStudio/config-center-next/auth"
 	"github.com/BingyanStudio/config-center-next/controller/param"
+	"github.com/BingyanStudio/config-center-next/utils/auth"
 	"github.com/labstack/echo/v4"
 )
 

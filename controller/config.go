@@ -1,9 +1,12 @@
 package controller
 
 import (
+	"fmt"
+
 	"github.com/BingyanStudio/config-center-next/controller/param"
 	"github.com/BingyanStudio/config-center-next/model"
 	"github.com/BingyanStudio/config-center-next/utils"
+	uschema "github.com/BingyanStudio/config-center-next/utils/schema"
 	"github.com/go-playground/errors/v5"
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
@@ -108,13 +111,15 @@ func CreateConfig(c echo.Context) error {
 			return param.Error(c, 500, "", err)
 		}
 
-		vaild, err := utils.ValidateConfig(req.Type, req.Value, schema.Value)
+		err = uschema.ValidateConfig(req.Type, req.Value, schema.Value)
+
 		if err != nil {
+			var e *uschema.ValidationError
+			if errors.As(err, &e) {
+				msg := fmt.Sprintf("config is not vaild: %s", e.Inner.Error())
+				return param.Error(c, 400, msg, nil)
+			}
 			return param.Error(c, 500, "", err)
-		}
-		if !vaild {
-			// TODO: response with detailed information
-			return param.Error(c, 400, "config not vaild according to schema", nil)
 		}
 
 		config.SchemaID = &schema.ID
@@ -252,13 +257,15 @@ func UpdateConfig(c echo.Context) error {
 	}
 
 	if needValidate {
-		vaild, err := utils.ValidateConfig(configType, configValue, schemaValue)
+		err = uschema.ValidateConfig(configType, configValue, schemaValue)
+
 		if err != nil {
+			var e *uschema.ValidationError
+			if errors.As(err, &e) {
+				msg := fmt.Sprintf("config is not vaild: %s", e.Inner.Error())
+				return param.Error(c, 400, msg, nil)
+			}
 			return param.Error(c, 500, "", err)
-		}
-		if !vaild {
-			// TODO: response with detailed information
-			return param.Error(c, 400, "config not vaild according to schema", nil)
 		}
 	}
 

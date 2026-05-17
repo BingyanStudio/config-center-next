@@ -1,9 +1,11 @@
 package controller
 
 import (
+	"fmt"
+
 	"github.com/BingyanStudio/config-center-next/controller/param"
 	"github.com/BingyanStudio/config-center-next/model"
-	"github.com/BingyanStudio/config-center-next/utils"
+	uschema "github.com/BingyanStudio/config-center-next/utils/schema"
 	"github.com/go-playground/errors/v5"
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
@@ -45,8 +47,16 @@ func CreateSchema(c echo.Context) error {
 	if err := c.Validate(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
-	if !utils.IsValidSchema(req.Value) {
-		return param.Error(c, 400, "schema is not valid", nil)
+
+	if req.Value != "" {
+		if err := uschema.IsValidSchema(req.Value); err != nil {
+			var e *uschema.SchemaError
+			if errors.As(err, &e) {
+				msg := fmt.Sprintf("schema is not valid: %s", e.Inner.Error())
+				return param.Error(c, 400, msg, nil)
+			}
+			return param.Error(c, 500, "", err)
+		}
 	}
 
 	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
@@ -112,8 +122,16 @@ func UpdateSchema(c echo.Context) error {
 	if err := c.Validate(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
-	if req.Value != "" && !utils.IsValidSchema(req.Value) {
-		return param.Error(c, 400, "schema is not valid", nil)
+
+	if req.Value != "" {
+		if err := uschema.IsValidSchema(req.Value); err != nil {
+			var e *uschema.SchemaError
+			if errors.As(err, &e) {
+				msg := fmt.Sprintf("schema is not valid: %s", e.Inner.Error())
+				return param.Error(c, 400, msg, nil)
+			}
+			return param.Error(c, 500, "", err)
+		}
 	}
 
 	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
