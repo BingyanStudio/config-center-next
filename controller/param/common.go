@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"regexp"
 	"strings"
 
 	"github.com/BingyanStudio/config-center-next/model"
@@ -87,6 +88,8 @@ func (o *Option[T]) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, &o.Value)
 }
 
+var optionTypeRe = regexp.MustCompile(`^Option(\[|$)`)
+
 // ignore fields without "column" tag
 // handles param.Option[T]
 func ToUpdateMap(v any) map[string]any {
@@ -110,7 +113,7 @@ func ToUpdateMap(v any) map[string]any {
 			continue
 		}
 
-		if fieldVal.Type().Name() == "Option" {
+		if optionTypeRe.MatchString(fieldVal.Type().Name()) {
 			if fieldVal.FieldByName("Set").Bool() {
 				res[colName] = fieldVal.FieldByName("Value").Interface()
 			}
