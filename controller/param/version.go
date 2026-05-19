@@ -5,6 +5,11 @@ import (
 	"github.com/go-playground/errors/v5"
 )
 
+type VersionPathParams struct {
+	ApplicationPathParams
+	VersionID uint `param:"version_id"`
+}
+
 type GetVersionsRequest struct {
 	ApplicationPathParams
 	Name string `query:"name"`

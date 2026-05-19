@@ -5,6 +5,11 @@ import (
 	"github.com/go-playground/errors/v5"
 )
 
+type SchemaPathParams struct {
+	ApplicationPathParams
+	SchemaID uint `param:"schema_id"`
+}
+
 type GetSchemasRequest struct {
 	ApplicationPathParams
 	Name string `query:"name"`

@@ -8,6 +8,11 @@ import (
 	"github.com/go-playground/errors/v5"
 )
 
+type ConfigPathParams struct {
+	VersionPathParams
+	ConfigID uint `param:"config_id"`
+}
+
 type GetConfigsRequest struct {
 	VersionPathParams
 	Name string `query:"name"`

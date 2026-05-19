@@ -8,6 +8,10 @@ import (
 	"github.com/go-playground/errors/v5"
 )
 
+type ApplicationPathParams struct {
+	AppID uint `param:"app_id"`
+}
+
 type GetApplicationsRequest struct {
 	Name          string `query:"name"`
 	AllowExternal *bool  `query:"allow_external"`
