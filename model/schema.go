@@ -15,7 +15,7 @@ type Schema struct {
 	ApplicationID uint      `json:"-"`
 	Name          string    `json:"name"`
 	Value         string    `json:"value"`
-	Comment       *string   `json:"comment" gorm:"not null;default:''"`
+	Comment       string    `json:"comment"`
 }
 
 func GetSchemas(ctx context.Context, appID uint, fliter QueryFilter) ([]Schema, error) {
@@ -58,8 +58,8 @@ func CreateSchema(ctx context.Context, schema *Schema) error {
 	return nil
 }
 
-func UpdateSchema(ctx context.Context, appID uint, schemaID uint, d *Schema) error {
-	_, err := gorm.G[Schema](db).Where("application_id = ? AND id = ?", appID, schemaID).Updates(ctx, *d)
+func UpdateSchema(ctx context.Context, appID uint, schemaID uint, d map[string]any) error {
+	err := db.WithContext(ctx).Model(&Schema{}).Where("application_id = ? AND id = ?", appID, schemaID).Updates(d).Error
 	if err != nil {
 		return errors.Wrap(err, "failed to update schema")
 	}

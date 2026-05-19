@@ -14,7 +14,7 @@ type Version struct {
 	UpdatedAt     time.Time `json:"updated_at"`
 	ApplicationID uint      `json:"-"`
 	Name          string    `json:"name"`
-	Comment       *string   `json:"comment" gorm:"not null;default:''"`
+	Comment       string    `json:"comment"`
 
 	// for association only, never read or written
 	Configs []Config `json:"-" gorm:"constraint:OnDelete:CASCADE;"`
@@ -101,8 +101,8 @@ func CreateVersionFromOld(ctx context.Context, version *Version, oldVersion *Ver
 	return nil
 }
 
-func UpdateVersion(ctx context.Context, appID uint, versionID uint, d *Version) error {
-	_, err := gorm.G[Version](db).Where("application_id = ? AND id = ?", appID, versionID).Updates(ctx, *d)
+func UpdateVersion(ctx context.Context, appID uint, versionID uint, d map[string]any) error {
+	err := db.WithContext(ctx).Model(&Version{}).Where("application_id = ? AND id = ?", appID, versionID).Updates(d).Error
 	if err != nil {
 		return errors.Wrap(err, "failed to update version")
 	}

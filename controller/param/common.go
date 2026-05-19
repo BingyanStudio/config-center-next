@@ -1,7 +1,9 @@
 package param
 
 import (
+	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 
 	"github.com/BingyanStudio/config-center-next/model"
@@ -72,5 +74,49 @@ func ParseOrderString(s string, allowFields map[string]bool) map[string]bool {
 		res[field] = isDesc
 	}
 
+	return res
+}
+
+type Option[T any] struct {
+	Set   bool
+	Value T
+}
+
+func (o *Option[T]) UnmarshalJSON(data []byte) error {
+	o.Set = true
+	return json.Unmarshal(data, &o.Value)
+}
+
+// ignore fields without "column" tag
+// handles param.Option[T]
+func ToUpdateMap(v any) map[string]any {
+	res := map[string]any{}
+
+	val := reflect.ValueOf(v)
+	typ := val.Type()
+	if val.Kind() == reflect.Pointer {
+		val = val.Elem()
+	}
+
+	for i := 0; i < typ.NumField(); i++ {
+		field := typ.Field(i)
+		fieldVal := val.Field(i)
+		if field.Anonymous {
+			continue
+		}
+
+		colName := field.Tag.Get("column")
+		if colName == "" {
+			continue
+		}
+
+		if fieldVal.Type().Name() == "Option" {
+			if fieldVal.FieldByName("Set").Bool() {
+				res[colName] = fieldVal.FieldByName("Value").Interface()
+			}
+		} else if !fieldVal.IsZero() {
+			res[colName] = fieldVal.Interface()
+		}
+	}
 	return res
 }

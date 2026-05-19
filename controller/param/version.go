@@ -17,19 +17,6 @@ type GetVersionsRequest struct {
 	PaginationParams
 }
 
-type CreateVersionRequest struct {
-	ApplicationPathParams
-	Name          string `json:"name" validate:"required"`
-	Comment       string `json:"comment"`
-	FromVersionID *uint  `json:"from_version_id"`
-}
-
-type UpdateVersionRequest struct {
-	VersionPathParams
-	Name    string  `json:"name"`
-	Comment *string `json:"comment"`
-}
-
 var versionOrderAllowFields = map[string]bool{
 	"name":       true,
 	"created_at": true,
@@ -56,4 +43,17 @@ func (req GetVersionsRequest) ToQueryFilter() (*model.QueryFilter, error) {
 	}
 
 	return &fliter, nil
+}
+
+type CreateVersionRequest struct {
+	ApplicationPathParams
+	Name          string `json:"name" validate:"required"`
+	Comment       string `json:"comment"`
+	FromVersionID *uint  `json:"from_version_id"`
+}
+
+type UpdateVersionRequest struct {
+	VersionPathParams
+	Name    Option[string] `json:"name" column:"name"`
+	Comment Option[string] `json:"comment" column:"comment"`
 }

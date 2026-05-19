@@ -64,7 +64,7 @@ func CreateVersion(c echo.Context) error {
 	version := &model.Version{
 		ApplicationID: app.ID,
 		Name:          req.Name,
-		Comment:       &req.Comment,
+		Comment:       req.Comment,
 	}
 	if req.FromVersionID == nil {
 		err = model.CreateVersion(c.Request().Context(), version)
@@ -140,8 +140,8 @@ func UpdateVersion(c echo.Context) error {
 	}
 
 	// check rename
-	if req.Name != "" && req.Name != version.Name {
-		_, err := model.GetApplicationVersionByName(c.Request().Context(), app.ID, req.Name)
+	if req.Name.Set && req.Name.Value != version.Name {
+		_, err := model.GetApplicationVersionByName(c.Request().Context(), app.ID, req.Name.Value)
 		if err == nil {
 			return param.Error(c, 409, "version already exist", nil)
 		}
@@ -150,11 +150,7 @@ func UpdateVersion(c echo.Context) error {
 		}
 	}
 
-	d := &model.Version{
-		Name:    req.Name,
-		Comment: req.Comment,
-	}
-	err = model.UpdateVersion(c.Request().Context(), app.ID, version.ID, d)
+	err = model.UpdateVersion(c.Request().Context(), app.ID, version.ID, param.ToUpdateMap(req))
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

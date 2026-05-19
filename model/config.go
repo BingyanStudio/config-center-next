@@ -16,8 +16,8 @@ type Config struct {
 	Name      string
 	Type      string
 	SchemaID  *uint
-	Value     *string `gorm:"not null;default:''"`
-	Comment   *string `gorm:"not null;default:''"`
+	Value     string
+	Comment   string
 }
 
 func GetConfigs(ctx context.Context, versionID uint, fliter QueryFilter) ([]Config, error) {
@@ -53,22 +53,9 @@ func CreateConfig(ctx context.Context, config *Config) error {
 	return nil
 }
 
-func UpdateConfig(ctx context.Context, versionID uint, configID uint, clearSchema bool, d *Config) error {
-	if err := db.Transaction(func(tx *gorm.DB) error {
-		_, err := gorm.G[Config](tx).Where("version_id = ? AND id = ?", versionID, configID).Updates(ctx, *d)
-		if err != nil {
-			return errors.Wrap(err, "failed to update config columns")
-		}
-
-		if clearSchema {
-			_, err := gorm.G[Config](tx).Where("version_id = ? AND id = ?", versionID, configID).Select("schema_id").Updates(ctx, Config{})
-			if err != nil {
-				return errors.Wrap(err, "failed to clear schema id")
-			}
-		}
-
-		return nil
-	}); err != nil {
+func UpdateConfig(ctx context.Context, versionID uint, configID uint, d map[string]any) error {
+	err := db.WithContext(ctx).Model(&Config{}).Where("version_id = ? AND id = ?", versionID, configID).Updates(d).Error
+	if err != nil {
 		return errors.Wrap(err, "failed to update config")
 	}
 

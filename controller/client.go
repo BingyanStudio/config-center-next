@@ -106,7 +106,7 @@ func ClientGetConfigRaw(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	return c.String(200, *config.Value)
+	return c.String(200, config.Value)
 }
 
 func ClientRestartApplication(c echo.Context) error {
@@ -124,11 +124,11 @@ func ClientRestartApplication(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	if *app.K8sNamespace == "" || *app.K8sDeployment == "" {
+	if app.K8sNamespace == "" || app.K8sDeployment == "" {
 		return param.Error(c, 400, "application is not associated with a k8s deployment", nil)
 	}
 
-	err = k8s.RestartDeployment(c.Request().Context(), *app.K8sNamespace, *app.K8sDeployment)
+	err = k8s.RestartDeployment(c.Request().Context(), app.K8sNamespace, app.K8sDeployment)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

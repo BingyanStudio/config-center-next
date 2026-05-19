@@ -97,8 +97,8 @@ func CreateConfig(c echo.Context) error {
 		VersionID: version.ID,
 		Name:      req.Name,
 		Type:      req.Type,
-		Value:     &req.Value,
-		Comment:   &req.Comment,
+		Value:     req.Value,
+		Comment:   req.Comment,
 	}
 
 	// validate config using schema
@@ -205,8 +205,8 @@ func UpdateConfig(c echo.Context) error {
 	}
 
 	// check rename
-	if req.Name != "" && req.Name != config.Name {
-		_, err := model.GetVersionConfigByName(c.Request().Context(), version.ID, req.Name)
+	if req.Name.Set && req.Name.Value != config.Name {
+		_, err := model.GetVersionConfigByName(c.Request().Context(), version.ID, req.Name.Value)
 		if err == nil {
 			return param.Error(c, 409, "config already exist", nil)
 		}
@@ -215,32 +215,23 @@ func UpdateConfig(c echo.Context) error {
 		}
 	}
 
-	d := &model.Config{
-		Name:    req.Name,
-		Type:    req.Type,
-		Value:   req.Value,
-		Comment: req.Comment,
-	}
-
 	// validate config using schema
 	needValidate := false
 
 	configType := config.Type
-	if req.Type != "" {
-		configType = req.Type
+	if req.Type.Set {
+		configType = req.Type.Value
 	}
 
-	configValue := *config.Value
-	if req.Value != nil {
-		configValue = *req.Value
+	configValue := config.Value
+	if req.Value.Set {
+		configValue = req.Value.Value
 	}
 
 	schemaValue := ""
-	clearSchema := false
-	if req.SchemaID != nil {
-		pSchemaID := *req.SchemaID
-		if pSchemaID != nil {
-			schema, err := model.GetApplicationSchemaByID(c.Request().Context(), app.ID, *pSchemaID)
+	if req.SchemaID.Set {
+		if req.SchemaID.Value != nil {
+			schema, err := model.GetApplicationSchemaByID(c.Request().Context(), app.ID, *req.SchemaID.Value)
 			if errors.Cause(err) == gorm.ErrRecordNotFound {
 				return param.Error(c, 404, "schema not exist", nil)
 			}
@@ -248,12 +239,8 @@ func UpdateConfig(c echo.Context) error {
 				return param.Error(c, 500, "", err)
 			}
 
-			d.SchemaID = &schema.ID
-
 			schemaValue = schema.Value
 			needValidate = true
-		} else {
-			clearSchema = true
 		}
 	} else if config.SchemaID != nil {
 		schema, err := model.GetSchemaById(c.Request().Context(), *config.SchemaID)
@@ -277,7 +264,7 @@ func UpdateConfig(c echo.Context) error {
 		}
 	}
 
-	err = model.UpdateConfig(c.Request().Context(), version.ID, config.ID, clearSchema, d)
+	err = model.UpdateConfig(c.Request().Context(), version.ID, config.ID, param.ToUpdateMap(req))
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

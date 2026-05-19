@@ -49,10 +49,10 @@ func CreateApplication(c echo.Context) error {
 
 	app := &model.Application{
 		Name:          req.Name,
-		AllowExternal: &req.AllowExternal,
-		K8sNamespace:  &req.K8sNamespace,
-		K8sDeployment: &req.K8sDeployment,
-		Comment:       &req.Comment,
+		AllowExternal: req.AllowExternal,
+		K8sNamespace:  req.K8sNamespace,
+		K8sDeployment: req.K8sDeployment,
+		Comment:       req.Comment,
 	}
 	err := model.CreateApplicationWithDefaultVersion(c.Request().Context(), app, req.DefaultVersionName)
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
@@ -104,29 +104,17 @@ func UpdateApplication(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	d := &model.Application{
-		Name:          req.Name,
-		K8sNamespace:  req.K8sNamespace,
-		K8sDeployment: req.K8sDeployment,
-		Comment:       req.Comment,
-	}
-	if req.AllowExternal != nil {
-		d.AllowExternal = req.AllowExternal
-	}
-	if req.CurrentVersionID != nil {
-		version, err := model.GetApplicationVersionByID(c.Request().Context(), app.ID, *req.CurrentVersionID)
+	if req.CurrentVersionID.Set {
+		_, err := model.GetApplicationVersionByID(c.Request().Context(), app.ID, req.CurrentVersionID.Value)
 		if errors.Cause(err) == gorm.ErrRecordNotFound {
 			return param.Error(c, 404, "version not exist", nil)
 		}
 		if err != nil {
 			return param.Error(c, 500, "", err)
 		}
-
-		if app.CurrentVersionID == nil || version.ID != *app.CurrentVersionID {
-			d.CurrentVersionID = &version.ID
-		}
 	}
-	err = model.UpdateApplication(c.Request().Context(), app.ID, d)
+
+	err = model.UpdateApplication(c.Request().Context(), app.ID, param.ToUpdateMap(req))
 	if errors.Cause(err) == gorm.ErrDuplicatedKey {
 		return param.Error(c, 409, "application already exist", nil)
 	}
@@ -173,10 +161,10 @@ func RestartApplication(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	if *app.K8sNamespace == "" || *app.K8sDeployment == "" {
+	if app.K8sNamespace == "" || app.K8sDeployment == "" {
 		return param.Error(c, 400, "application is not associated with a k8s deployment", nil)
 	}
-	err = k8s.RestartDeployment(c.Request().Context(), *app.K8sNamespace, *app.K8sDeployment)
+	err = k8s.RestartDeployment(c.Request().Context(), app.K8sNamespace, app.K8sDeployment)
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}

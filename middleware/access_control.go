@@ -28,7 +28,7 @@ func AccessControl() echo.MiddlewareFunc {
 				return param.Error(c, 500, "", nil)
 			}
 
-			if !*app.AllowExternal {
+			if !app.AllowExternal {
 				return param.Error(c, 403, "access denied", nil)
 			}
 

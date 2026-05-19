@@ -14,10 +14,10 @@ type Application struct {
 	UpdatedAt        time.Time
 	Name             string `gorm:"unique"`
 	CurrentVersionID *uint
-	AllowExternal    *bool   `gorm:"not null;default:false"`
-	K8sNamespace     *string `gorm:"not null;default:''"`
-	K8sDeployment    *string `gorm:"not null;default:''"`
-	Comment          *string `gorm:"not null;default:''"`
+	AllowExternal    bool
+	K8sNamespace     string
+	K8sDeployment    string
+	Comment          string
 
 	// for association only, never read or written
 	Versions []Version `gorm:"constraint:OnDelete:CASCADE;"`
@@ -74,8 +74,8 @@ func CreateApplicationWithDefaultVersion(ctx context.Context, app *Application, 
 	return nil
 }
 
-func UpdateApplication(ctx context.Context, id uint, d *Application) error {
-	_, err := gorm.G[Application](db).Where("id = ?", id).Updates(ctx, *d)
+func UpdateApplication(ctx context.Context, id uint, d map[string]any) error {
+	err := db.WithContext(ctx).Model(&Application{}).Where("id = ?", id).Updates(d).Error
 	if err != nil {
 		return errors.Wrap(err, "failed to update application")
 	}

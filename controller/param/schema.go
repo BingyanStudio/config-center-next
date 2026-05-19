@@ -17,20 +17,6 @@ type GetSchemasRequest struct {
 	PaginationParams
 }
 
-type CreateSchemaRequest struct {
-	ApplicationPathParams
-	Name    string `json:"name" validate:"required"`
-	Value   string `json:"value" validate:"required"`
-	Comment string `json:"comment"`
-}
-
-type UpdateSchemaRequest struct {
-	SchemaPathParams
-	Name    string  `json:"name"`
-	Value   string  `json:"value"`
-	Comment *string `json:"comment"`
-}
-
 var schemaOrderAllowFields = map[string]bool{
 	"name":       true,
 	"created_at": true,
@@ -57,4 +43,18 @@ func (req GetSchemasRequest) ToQueryFilter() (*model.QueryFilter, error) {
 	}
 
 	return &fliter, nil
+}
+
+type CreateSchemaRequest struct {
+	ApplicationPathParams
+	Name    string `json:"name" validate:"required"`
+	Value   string `json:"value" validate:"required"`
+	Comment string `json:"comment"`
+}
+
+type UpdateSchemaRequest struct {
+	SchemaPathParams
+	Name    Option[string] `json:"name" column:"name"`
+	Value   Option[string] `json:"value" column:"value"`
+	Comment Option[string] `json:"comment" column:"comment"`
 }

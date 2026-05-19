@@ -79,7 +79,7 @@ func CreateSchema(c echo.Context) error {
 		ApplicationID: app.ID,
 		Name:          req.Name,
 		Value:         req.Value,
-		Comment:       &req.Comment,
+		Comment:       req.Comment,
 	}
 	err = model.CreateSchema(c.Request().Context(), schema)
 	if err != nil {
@@ -123,8 +123,8 @@ func UpdateSchema(c echo.Context) error {
 		return param.Error(c, 400, "", nil)
 	}
 
-	if req.Value != "" {
-		if err := uschema.IsValidSchema(req.Value); err != nil {
+	if req.Value.Set {
+		if err := uschema.IsValidSchema(req.Value.Value); err != nil {
 			var e *uschema.SchemaError
 			if errors.As(err, &e) {
 				msg := fmt.Sprintf("schema is not valid: %s", e.Inner.Error())
@@ -151,8 +151,8 @@ func UpdateSchema(c echo.Context) error {
 	}
 
 	// check rename
-	if req.Name != "" && req.Name != schema.Name {
-		_, err := model.GetApplicationSchemaByName(c.Request().Context(), app.ID, req.Name)
+	if req.Name.Set && req.Name.Value != schema.Name {
+		_, err := model.GetApplicationSchemaByName(c.Request().Context(), app.ID, req.Name.Value)
 		if err == nil {
 			return param.Error(c, 409, "schema already exist", nil)
 		}
@@ -161,12 +161,7 @@ func UpdateSchema(c echo.Context) error {
 		}
 	}
 
-	d := &model.Schema{
-		Name:    req.Name,
-		Value:   req.Value,
-		Comment: req.Comment,
-	}
-	err = model.UpdateSchema(c.Request().Context(), app.ID, schema.ID, d)
+	err = model.UpdateSchema(c.Request().Context(), app.ID, schema.ID, param.ToUpdateMap(req))
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
