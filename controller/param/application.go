@@ -13,8 +13,8 @@ type ApplicationPathParams struct {
 }
 
 type GetApplicationsRequest struct {
-	Name          string       `query:"name"`
-	AllowExternal Option[bool] `query:"allow_external"`
+	Name          string `query:"name"`
+	AllowExternal *bool  `query:"allow_external"`
 	OrderParams
 	PaginationParams
 }
@@ -34,8 +34,8 @@ func (req *GetApplicationsRequest) ToQueryFilter() (*model.QueryFilter, error) {
 	if req.Name != "" {
 		fliter.Where["name"] = req.Name
 	}
-	if req.AllowExternal.Set {
-		fliter.Where["allow_external"] = req.AllowExternal.Value
+	if req.AllowExternal != nil {
+		fliter.Where["allow_external"] = *req.AllowExternal
 	}
 
 	err := ApplyOrderParams(req.OrderParams, &fliter, appOrderAllowFields)
