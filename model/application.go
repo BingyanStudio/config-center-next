@@ -12,7 +12,7 @@ type Application struct {
 	ID               uint `gorm:"primarykey"`
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
-	Name             string `gorm:"type:varchar(63);unique;not null;index"`
+	Name             string `gorm:"type:varchar(63);unique;not null"`
 	CurrentVersionID *uint  `gorm:"index"`
 	AllowExternal    bool   `gorm:"not null"`
 	K8sNamespace     string `gorm:"type:varchar(63);not null"`
