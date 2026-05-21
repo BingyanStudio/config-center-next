@@ -47,13 +47,13 @@ func (req GetVersionsRequest) ToQueryFilter() (*model.QueryFilter, error) {
 
 type CreateVersionRequest struct {
 	ApplicationPathParams
-	Name          string `json:"name" validate:"required"`
+	Name          string `json:"name" validate:"required,max=63"`
 	Comment       string `json:"comment"`
 	FromVersionID *uint  `json:"from_version_id"`
 }
 
 type UpdateVersionRequest struct {
 	VersionPathParams
-	Name    Option[string] `json:"name" column:"name"`
+	Name    Option[string] `json:"name" validate:"max=63" column:"name"`
 	Comment Option[string] `json:"comment" column:"comment"`
 }

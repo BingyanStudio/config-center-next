@@ -47,14 +47,14 @@ func (req GetSchemasRequest) ToQueryFilter() (*model.QueryFilter, error) {
 
 type CreateSchemaRequest struct {
 	ApplicationPathParams
-	Name    string `json:"name" validate:"required"`
+	Name    string `json:"name" validate:"required,max=63"`
 	Value   string `json:"value" validate:"required"`
 	Comment string `json:"comment"`
 }
 
 type UpdateSchemaRequest struct {
 	SchemaPathParams
-	Name    Option[string] `json:"name" column:"name"`
+	Name    Option[string] `json:"name" validate:"max=63" column:"name"`
 	Value   Option[string] `json:"value" column:"value"`
 	Comment Option[string] `json:"comment" column:"comment"`
 }

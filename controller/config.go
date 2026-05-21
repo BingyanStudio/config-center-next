@@ -179,6 +179,9 @@ func UpdateConfig(c echo.Context) error {
 	if err := c.Validate(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
+	if req.Type.Set && !utils.IsValidConfigType(req.Type.Value) {
+		return param.Error(c, 400, "config type is not valid", nil)
+	}
 
 	app, err := model.GetApplicationByID(c.Request().Context(), req.AppID)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
@@ -273,7 +276,7 @@ func UpdateConfig(c echo.Context) error {
 }
 
 func DeleteConfig(c echo.Context) error {
-	var req param.UpdateConfigRequest
+	var req param.ConfigPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}

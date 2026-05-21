@@ -90,7 +90,7 @@ func ToGetConfigResponse(ctx context.Context, config model.Config) (*GetConfigRe
 
 type CreateConfigRequest struct {
 	VersionPathParams
-	Name     string `json:"name" validate:"required"`
+	Name     string `json:"name" validate:"required,max=63"`
 	Value    string `json:"value"`
 	Type     string `json:"type" validate:"required"`
 	SchemaID *uint  `json:"schema_id"`
@@ -99,7 +99,7 @@ type CreateConfigRequest struct {
 
 type UpdateConfigRequest struct {
 	ConfigPathParams
-	Name     Option[string] `json:"name" column:"name"`
+	Name     Option[string] `json:"name" validate:"max=63" column:"name"`
 	Value    Option[string] `json:"value" column:"value"`
 	Type     Option[string] `json:"type" column:"type"`
 	SchemaID Option[*uint]  `json:"schema_id" column:"schema_id"`

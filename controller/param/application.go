@@ -89,20 +89,20 @@ func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*Get
 }
 
 type CreateApplicationRequest struct {
-	Name               string `json:"name" validate:"required"`
-	DefaultVersionName string `json:"default_version_name" validate:"required"`
+	Name               string `json:"name" validate:"required,max=63"`
+	DefaultVersionName string `json:"default_version_name" validate:"required,max=63"`
 	AllowExternal      bool   `json:"allow_external"`
-	K8sNamespace       string `json:"k8s_namespace"`
-	K8sDeployment      string `json:"k8s_deployment"`
+	K8sNamespace       string `json:"k8s_namespace" validate:"max=63"`
+	K8sDeployment      string `json:"k8s_deployment" validate:"max=63"`
 	Comment            string `json:"comment"`
 }
 
 type UpdateApplicationRequest struct {
 	ApplicationPathParams
-	Name             Option[string] `json:"name" column:"name"`
+	Name             Option[string] `json:"name" validate:"max=63" column:"name"`
 	CurrentVersionID Option[uint]   `json:"current_version_id" column:"current_version_id"`
 	AllowExternal    Option[bool]   `json:"allow_external" column:"allow_external"`
-	K8sNamespace     Option[string] `json:"k8s_namespace" column:"k8s_namespace"`
-	K8sDeployment    Option[string] `json:"k8s_deployment" column:"k8s_deployment"`
+	K8sNamespace     Option[string] `json:"k8s_namespace" validate:"max=63" column:"k8s_namespace"`
+	K8sDeployment    Option[string] `json:"k8s_deployment" validate:"max=63" column:"k8s_deployment"`
 	Comment          Option[string] `json:"comment" column:"comment"`
 }

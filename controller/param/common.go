@@ -88,6 +88,14 @@ func (o *Option[T]) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, &o.Value)
 }
 
+func (o *Option[T]) ValidatorValue() T {
+	if !o.Set {
+		var t T
+		return t
+	}
+	return o.Value
+}
+
 var optionTypeRe = regexp.MustCompile(`^Option(\[|$)`)
 
 // ignore fields without "column" tag
