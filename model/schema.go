@@ -12,10 +12,10 @@ type Schema struct {
 	ID            uint      `json:"id" gorm:"primarykey"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
-	ApplicationID uint      `json:"-"`
-	Name          string    `json:"name"`
-	Value         string    `json:"value"`
-	Comment       string    `json:"comment"`
+	ApplicationID uint      `json:"-" gorm:"not null;index;index:idx_schemas_application_id_name,unique"`
+	Name          string    `json:"name" gorm:"type:varchar(63);not null;index;index:idx_schemas_application_id_name,unique"`
+	Value         string    `json:"value" gorm:"not null"`
+	Comment       string    `json:"comment" gorm:"not null"`
 }
 
 func GetSchemas(ctx context.Context, appID uint, fliter QueryFilter) ([]Schema, error) {

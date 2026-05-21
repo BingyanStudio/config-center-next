@@ -12,12 +12,12 @@ type Application struct {
 	ID               uint `gorm:"primarykey"`
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
-	Name             string `gorm:"unique"`
-	CurrentVersionID *uint
-	AllowExternal    bool
-	K8sNamespace     string
-	K8sDeployment    string
-	Comment          string
+	Name             string `gorm:"type:varchar(63);unique;not null;index"`
+	CurrentVersionID *uint  `gorm:"index"`
+	AllowExternal    bool   `gorm:"not null"`
+	K8sNamespace     string `gorm:"type:varchar(63);not null"`
+	K8sDeployment    string `gorm:"type:varchar(63);not null"`
+	Comment          string `gorm:"not null"`
 
 	// for association only, never read or written
 	Versions []Version `gorm:"constraint:OnDelete:CASCADE;"`

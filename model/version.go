@@ -12,9 +12,9 @@ type Version struct {
 	ID            uint      `json:"id" gorm:"primarykey"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
-	ApplicationID uint      `json:"-"`
-	Name          string    `json:"name"`
-	Comment       string    `json:"comment"`
+	ApplicationID uint      `json:"-" gorm:"not null;index;index:idx_versions_application_id_name,unique"`
+	Name          string    `json:"name" gorm:"not null;type:varchar(63);index:idx_versions_application_id_name,unique"`
+	Comment       string    `json:"comment" gorm:"not null"`
 
 	// for association only, never read or written
 	Configs []Config `json:"-" gorm:"constraint:OnDelete:CASCADE;"`

@@ -12,12 +12,12 @@ type Config struct {
 	ID        uint `gorm:"primarykey"`
 	CreatedAt time.Time
 	UpdatedAt time.Time
-	VersionID uint
-	Name      string
-	Type      string
-	SchemaID  *uint
-	Value     string
-	Comment   string
+	VersionID uint   `gorm:"not null;index;index:idx_configs_version_id_name,unique"`
+	Name      string `gorm:"type:varchar(63);not null;index:idx_configs_version_id_name,unique"`
+	Type      string `gorm:"type:varchar(16);not null"`
+	SchemaID  *uint  `gorm:"index"`
+	Value     string `gorm:"not null"`
+	Comment   string `gorm:"not null"`
 }
 
 func GetConfigs(ctx context.Context, versionID uint, fliter QueryFilter) ([]Config, error) {
