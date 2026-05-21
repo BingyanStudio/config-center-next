@@ -88,7 +88,7 @@ func (o *Option[T]) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, &o.Value)
 }
 
-func (o *Option[T]) ValidatorValue() any {
+func (o Option[T]) ValidatorValue() any {
 	if !o.Set {
 		var t T
 		return t
