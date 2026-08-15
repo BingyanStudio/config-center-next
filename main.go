@@ -3,6 +3,7 @@ package main
 import (
 	mymw "github.com/BingyanStudio/config-center-next/middleware"
 	"github.com/BingyanStudio/config-center-next/router"
+	rpcserver "github.com/BingyanStudio/config-center-next/rpc"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 	"github.com/sirupsen/logrus"
@@ -23,6 +24,10 @@ func main() {
 	})
 
 	router.InitRouter(e)
+
+	if err := rpcserver.InitRPCServer(); err != nil {
+		logrus.Fatalf("failed to init rpc server: %v", err)
+	}
 
 	logrus.Fatal(e.Start(":8080"))
 }
