@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/BingyanStudio/config-center-next/config"
+	"github.com/BingyanStudio/config-center-next/internal/config"
 	"github.com/BingyanStudio/oidc-cli/oidc"
 	"github.com/go-playground/errors/v5"
 	"github.com/golang-jwt/jwt/v5"

@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/BingyanStudio/config-center-next/model"
+	"github.com/BingyanStudio/config-center-next/internal/model"
 	"github.com/labstack/echo/v4"
 	"github.com/sirupsen/logrus"
 )

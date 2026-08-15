@@ -4,9 +4,9 @@ import (
 	"context"
 	"net"
 
-	"github.com/BingyanStudio/config-center-next/model"
+	"github.com/BingyanStudio/config-center-next/internal/model"
+	"github.com/BingyanStudio/config-center-next/internal/utils/k8s"
 	"github.com/BingyanStudio/config-center-next/pkg/rpc"
-	"github.com/BingyanStudio/config-center-next/utils/k8s"
 	"github.com/go-playground/errors/v5"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"

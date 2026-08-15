@@ -1,7 +1,7 @@
 package model
 
 import (
-	"github.com/BingyanStudio/config-center-next/config"
+	"github.com/BingyanStudio/config-center-next/internal/config"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )

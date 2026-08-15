@@ -4,7 +4,7 @@ WORKDIR /usr/src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
 COPY . .
-RUN go build -o app ./main.go
+RUN go build -o app ./cmd
 
 FROM alpine:latest
 RUN apk add --no-cache tzdata

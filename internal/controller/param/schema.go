@@ -1,7 +1,7 @@
 package param
 
 import (
-	"github.com/BingyanStudio/config-center-next/model"
+	"github.com/BingyanStudio/config-center-next/internal/model"
 	"github.com/go-playground/errors/v5"
 )
 

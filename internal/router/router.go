@@ -1,9 +1,9 @@
 package router
 
 import (
-	"github.com/BingyanStudio/config-center-next/controller"
-	"github.com/BingyanStudio/config-center-next/controller/param"
-	"github.com/BingyanStudio/config-center-next/middleware"
+	"github.com/BingyanStudio/config-center-next/internal/controller"
+	"github.com/BingyanStudio/config-center-next/internal/controller/param"
+	"github.com/BingyanStudio/config-center-next/internal/middleware"
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v4"
 )

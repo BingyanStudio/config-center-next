@@ -3,9 +3,9 @@ package controller
 import (
 	"fmt"
 
-	"github.com/BingyanStudio/config-center-next/controller/param"
-	"github.com/BingyanStudio/config-center-next/model"
-	uschema "github.com/BingyanStudio/config-center-next/utils/schema"
+	"github.com/BingyanStudio/config-center-next/internal/controller/param"
+	"github.com/BingyanStudio/config-center-next/internal/model"
+	uschema "github.com/BingyanStudio/config-center-next/internal/utils/schema"
 	"github.com/go-playground/errors/v5"
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"

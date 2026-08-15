@@ -3,7 +3,7 @@ package middleware
 import (
 	"time"
 
-	"github.com/BingyanStudio/config-center-next/controller/param"
+	"github.com/BingyanStudio/config-center-next/internal/controller/param"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 )

@@ -1,7 +1,7 @@
 package middleware
 
 import (
-	"github.com/BingyanStudio/config-center-next/config"
+	"github.com/BingyanStudio/config-center-next/internal/config"
 	"github.com/golang-jwt/jwt/v5"
 	echojwt "github.com/labstack/echo-jwt/v4"
 	"github.com/labstack/echo/v4"
