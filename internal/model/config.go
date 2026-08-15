@@ -28,6 +28,15 @@ func GetConfigs(ctx context.Context, versionID uint, fliter QueryFilter) ([]Conf
 	return configs, nil
 }
 
+func GetConfigNames(ctx context.Context, versionID uint) ([]string, error) {
+	var names []string
+	err := db.WithContext(ctx).Model(&Config{}).Where("version_id = ?", versionID).Pluck("name", &names).Error
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to get config names")
+	}
+	return names, nil
+}
+
 func GetVersionConfigByName(ctx context.Context, versionID uint, name string) (*Config, error) {
 	config, err := gorm.G[Config](db).Where("version_id = ? AND name = ?", versionID, name).First(ctx)
 	if err != nil {

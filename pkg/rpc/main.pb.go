@@ -213,6 +213,126 @@ func (*RestartApplicationResponse) Descriptor() ([]byte, []int) {
 	return file_pkg_rpc_main_proto_rawDescGZIP(), []int{3}
 }
 
+type WatchConfigRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	ApplicationName string                 `protobuf:"bytes,1,opt,name=application_name,json=applicationName,proto3" json:"application_name,omitempty"`
+	ConfigName      string                 `protobuf:"bytes,2,opt,name=config_name,json=configName,proto3" json:"config_name,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *WatchConfigRequest) Reset() {
+	*x = WatchConfigRequest{}
+	mi := &file_pkg_rpc_main_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchConfigRequest) ProtoMessage() {}
+
+func (x *WatchConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_pkg_rpc_main_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchConfigRequest.ProtoReflect.Descriptor instead.
+func (*WatchConfigRequest) Descriptor() ([]byte, []int) {
+	return file_pkg_rpc_main_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *WatchConfigRequest) GetApplicationName() string {
+	if x != nil {
+		return x.ApplicationName
+	}
+	return ""
+}
+
+func (x *WatchConfigRequest) GetConfigName() string {
+	if x != nil {
+		return x.ConfigName
+	}
+	return ""
+}
+
+type ConfigChangeEvent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Type          string                 `protobuf:"bytes,2,opt,name=type,proto3" json:"type,omitempty"`
+	Value         string                 `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
+	Deleted       bool                   `protobuf:"varint,4,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigChangeEvent) Reset() {
+	*x = ConfigChangeEvent{}
+	mi := &file_pkg_rpc_main_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigChangeEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigChangeEvent) ProtoMessage() {}
+
+func (x *ConfigChangeEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_pkg_rpc_main_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigChangeEvent.ProtoReflect.Descriptor instead.
+func (*ConfigChangeEvent) Descriptor() ([]byte, []int) {
+	return file_pkg_rpc_main_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ConfigChangeEvent) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConfigChangeEvent) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *ConfigChangeEvent) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *ConfigChangeEvent) GetDeleted() bool {
+	if x != nil {
+		return x.Deleted
+	}
+	return false
+}
+
 var File_pkg_rpc_main_proto protoreflect.FileDescriptor
 
 const file_pkg_rpc_main_proto_rawDesc = "" +
@@ -228,10 +348,20 @@ const file_pkg_rpc_main_proto_rawDesc = "" +
 	"\x05value\x18\x03 \x01(\tR\x05value\"F\n" +
 	"\x19RestartApplicationRequest\x12)\n" +
 	"\x10application_name\x18\x01 \x01(\tR\x0fapplicationName\"\x1c\n" +
-	"\x1aRestartApplicationResponse2\xa1\x01\n" +
+	"\x1aRestartApplicationResponse\"`\n" +
+	"\x12WatchConfigRequest\x12)\n" +
+	"\x10application_name\x18\x01 \x01(\tR\x0fapplicationName\x12\x1f\n" +
+	"\vconfig_name\x18\x02 \x01(\tR\n" +
+	"configName\"k\n" +
+	"\x11ConfigChangeEvent\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04type\x18\x02 \x01(\tR\x04type\x12\x14\n" +
+	"\x05value\x18\x03 \x01(\tR\x05value\x12\x18\n" +
+	"\adeleted\x18\x04 \x01(\bR\adeleted2\xe3\x01\n" +
 	"\fConfigCenter\x12:\n" +
 	"\tGetConfig\x12\x15.rpc.GetConfigRequest\x1a\x16.rpc.GetConfigResponse\x12U\n" +
-	"\x12RestartApplication\x12\x1e.rpc.RestartApplicationRequest\x1a\x1f.rpc.RestartApplicationResponseB5Z3github.com/BingyanStudio/config-center-next/pkg/rpcb\x06proto3"
+	"\x12RestartApplication\x12\x1e.rpc.RestartApplicationRequest\x1a\x1f.rpc.RestartApplicationResponse\x12@\n" +
+	"\vWatchConfig\x12\x17.rpc.WatchConfigRequest\x1a\x16.rpc.ConfigChangeEvent0\x01B5Z3github.com/BingyanStudio/config-center-next/pkg/rpcb\x06proto3"
 
 var (
 	file_pkg_rpc_main_proto_rawDescOnce sync.Once
@@ -245,20 +375,24 @@ func file_pkg_rpc_main_proto_rawDescGZIP() []byte {
 	return file_pkg_rpc_main_proto_rawDescData
 }
 
-var file_pkg_rpc_main_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_pkg_rpc_main_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_pkg_rpc_main_proto_goTypes = []any{
 	(*GetConfigRequest)(nil),           // 0: rpc.GetConfigRequest
 	(*GetConfigResponse)(nil),          // 1: rpc.GetConfigResponse
 	(*RestartApplicationRequest)(nil),  // 2: rpc.RestartApplicationRequest
 	(*RestartApplicationResponse)(nil), // 3: rpc.RestartApplicationResponse
+	(*WatchConfigRequest)(nil),         // 4: rpc.WatchConfigRequest
+	(*ConfigChangeEvent)(nil),          // 5: rpc.ConfigChangeEvent
 }
 var file_pkg_rpc_main_proto_depIdxs = []int32{
 	0, // 0: rpc.ConfigCenter.GetConfig:input_type -> rpc.GetConfigRequest
 	2, // 1: rpc.ConfigCenter.RestartApplication:input_type -> rpc.RestartApplicationRequest
-	1, // 2: rpc.ConfigCenter.GetConfig:output_type -> rpc.GetConfigResponse
-	3, // 3: rpc.ConfigCenter.RestartApplication:output_type -> rpc.RestartApplicationResponse
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
+	4, // 2: rpc.ConfigCenter.WatchConfig:input_type -> rpc.WatchConfigRequest
+	1, // 3: rpc.ConfigCenter.GetConfig:output_type -> rpc.GetConfigResponse
+	3, // 4: rpc.ConfigCenter.RestartApplication:output_type -> rpc.RestartApplicationResponse
+	5, // 5: rpc.ConfigCenter.WatchConfig:output_type -> rpc.ConfigChangeEvent
+	3, // [3:6] is the sub-list for method output_type
+	0, // [0:3] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -275,7 +409,7 @@ func file_pkg_rpc_main_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkg_rpc_main_proto_rawDesc), len(file_pkg_rpc_main_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

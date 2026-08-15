@@ -1,13 +1,20 @@
 package controller
 
 import (
+	"context"
+	"time"
+
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
+	"github.com/BingyanStudio/config-center-next/internal/event"
 	"github.com/BingyanStudio/config-center-next/internal/model"
 	"github.com/BingyanStudio/config-center-next/internal/utils/k8s"
 	"github.com/go-playground/errors/v5"
 	"github.com/labstack/echo/v4"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
+
+const eventTimeout = 5 * time.Second
 
 func GetApplications(c echo.Context) error {
 	var req param.GetApplicationsRequest
@@ -122,6 +129,65 @@ func UpdateApplication(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
+	ctx, cancel := context.WithTimeout(context.Background(), eventTimeout)
+	go func() {
+		defer cancel()
+
+		oldName := app.Name
+		newName := oldName
+		if req.Name.Set {
+			newName = req.Name.Value
+		}
+		renamed := newName != oldName
+
+		oldCurrentID := app.CurrentVersionID
+		newCurrentID := oldCurrentID
+		if req.CurrentVersionID.Set {
+			newCurrentID = &req.CurrentVersionID.Value
+		}
+
+		versionSwitched := (oldCurrentID == nil) != (newCurrentID == nil) || (oldCurrentID != nil && newCurrentID != nil && *oldCurrentID != *newCurrentID)
+
+		if !renamed && !versionSwitched {
+			return
+		}
+
+		var newCfgs []model.Config
+		if newCurrentID != nil {
+			cfgs, err := model.GetConfigs(ctx, *newCurrentID, model.QueryFilter{})
+			if err != nil {
+				logrus.Errorf("notify: failed to get new configs (app=%q): %v", newName, err)
+				return
+			}
+			newCfgs = cfgs
+		}
+
+		newNames := map[string]struct{}{}
+		for _, cfg := range newCfgs {
+			newNames[cfg.Name] = struct{}{}
+		}
+		var oldNames []string
+		if oldCurrentID != nil {
+			names, err := model.GetConfigNames(ctx, *oldCurrentID)
+			if err != nil {
+				logrus.Errorf("notify: failed to get old config names (app=%q): %v", oldName, err)
+				return
+			}
+			oldNames = names
+		}
+
+		for _, name := range oldNames {
+			_, inNew := newNames[name]
+			if renamed || !inNew {
+				event.Publish(event.ConfigChange{ApplicationName: oldName, ConfigName: name, Deleted: true})
+			}
+		}
+
+		for _, cfg := range newCfgs {
+			event.Publish(event.ConfigChange{ApplicationName: newName, ConfigName: cfg.Name, Type: cfg.Type, Value: cfg.Value})
+		}
+	}()
+
 	return param.Ok(c, nil)
 }
 
@@ -143,6 +209,8 @@ func DeleteApplication(c echo.Context) error {
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
+
+	go event.PublishAppDeleted(app.Name)
 
 	return param.Ok(c, nil)
 }

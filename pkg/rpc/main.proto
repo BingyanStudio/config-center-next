@@ -7,6 +7,7 @@ package rpc;
 service ConfigCenter {
   rpc GetConfig(GetConfigRequest) returns (GetConfigResponse);
   rpc RestartApplication(RestartApplicationRequest) returns (RestartApplicationResponse);
+  rpc WatchConfig(WatchConfigRequest) returns (stream ConfigChangeEvent);
 }
 
 message GetConfigRequest {
@@ -25,3 +26,15 @@ message RestartApplicationRequest {
 }
 
 message RestartApplicationResponse {}
+
+message WatchConfigRequest {
+  string application_name = 1 [json_name = "applicationName"];
+  string config_name = 2 [json_name = "configName"];
+}
+
+message ConfigChangeEvent {
+  string name = 1 [json_name = "name"];
+  string type = 2 [json_name = "type"];
+  string value = 3 [json_name = "value"];
+  bool deleted = 4 [json_name = "deleted"];
+}

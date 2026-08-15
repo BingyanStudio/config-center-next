@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"reflect"
 	"sync"
+	"time"
 
 	"github.com/BingyanStudio/config-center-next/pkg/rpc"
 	"github.com/go-playground/errors/v5"
@@ -14,44 +15,48 @@ import (
 	"google.golang.org/grpc"
 )
 
-func getConfig[T any](appName string, configName string) (T, error) {
+func parseValue[T any](configType, value string) (T, error) {
 	var res T
-
-	resp, err := rpc.ConfigCenter.GetConfig(context.Background(), &rpc.GetConfigRequest{
-		ApplicationName: appName,
-		ConfigName:      configName,
-	})
-	if err != nil {
-		return res, errors.Wrap(err, "failed to get config")
-	}
 
 	switch any(res).(type) {
 	case string:
-		return any(resp.Value).(T), nil
+		return any(value).(T), nil
 	default:
-		switch resp.Type {
+		switch configType {
 		case "json":
-			err := json.Unmarshal([]byte(resp.Value), &res)
+			err := json.Unmarshal([]byte(value), &res)
 			if err != nil {
 				return res, errors.Wrap(err, "failed to unmarshall json config")
 			}
 			return res, nil
 		case "yaml":
-			err := yaml.Unmarshal([]byte(resp.Value), &res)
+			err := yaml.Unmarshal([]byte(value), &res)
 			if err != nil {
 				return res, errors.Wrap(err, "failed to unmarshall yaml config")
 			}
 			return res, nil
 		case "toml":
-			err := toml.Unmarshal([]byte(resp.Value), &res)
+			err := toml.Unmarshal([]byte(value), &res)
 			if err != nil {
 				return res, errors.Wrap(err, "failed to unmarshall toml config")
 			}
 			return res, nil
 		default:
-			return res, fmt.Errorf("unexpected kv config type %s", resp.Type)
+			return res, fmt.Errorf("unexpected kv config type %s", configType)
 		}
 	}
+}
+
+func getConfig[T any](appName string, configName string) (T, error) {
+	resp, err := rpc.ConfigCenter.GetConfig(context.Background(), &rpc.GetConfigRequest{
+		ApplicationName: appName,
+		ConfigName:      configName,
+	})
+	if err != nil {
+		var res T
+		return res, errors.Wrap(err, "failed to get config")
+	}
+	return parseValue[T](resp.Type, resp.Value)
 }
 
 type BycfgLogger interface {
@@ -153,14 +158,9 @@ func (c *Bycfg[T]) Get() T {
 	return c.config
 }
 
-func (c *Bycfg[T]) Reload() (err error) {
+func (c *Bycfg[T]) apply(newValue T) (err error) {
 	c.muReload.Lock()
 	defer c.muReload.Unlock()
-
-	newValue, err := c.getConfig()
-	if err != nil {
-		return errors.Wrap(err, "failed to get config")
-	}
 
 	c.muConfig.RLock()
 	oldValue := c.config
@@ -189,4 +189,59 @@ func (c *Bycfg[T]) Reload() (err error) {
 	c.muConfig.Unlock()
 
 	return nil
+}
+
+func (c *Bycfg[T]) Reload() (err error) {
+	newValue, err := c.getConfig()
+	if err != nil {
+		return errors.Wrap(err, "failed to get config")
+	}
+	return c.apply(newValue)
+}
+
+const watchReconnectBackoff = 5 * time.Second
+
+func (c *Bycfg[T]) Watch(ctx context.Context) {
+	go func() {
+		for {
+			err := c.watchOnce(ctx)
+			if ctx.Err() != nil {
+				return
+			}
+			c.logger.Error("watch stream ended, reconnecting", "config_name", c.configName, "error", err)
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(watchReconnectBackoff):
+			}
+		}
+	}()
+}
+
+func (c *Bycfg[T]) watchOnce(ctx context.Context) error {
+	stream, err := rpc.ConfigCenter.WatchConfig(ctx, &rpc.WatchConfigRequest{
+		ApplicationName: c.applicationName,
+		ConfigName:      c.configName,
+	})
+	if err != nil {
+		return err
+	}
+	for {
+		resp, err := stream.Recv()
+		if err != nil {
+			return err
+		}
+		if resp.Deleted {
+			c.logger.Error("config deleted", "config_name", c.configName)
+			continue
+		}
+		newValue, err := parseValue[T](resp.Type, resp.Value)
+		if err != nil {
+			c.logger.Error("failed to parse config value", "config_name", c.configName, "error", err)
+			continue
+		}
+		if err := c.apply(newValue); err != nil {
+			c.logger.Error("failed to apply config change", "config_name", c.configName, "error", err)
+		}
+	}
 }

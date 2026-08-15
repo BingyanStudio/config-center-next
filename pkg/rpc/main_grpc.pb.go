@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	ConfigCenter_GetConfig_FullMethodName          = "/rpc.ConfigCenter/GetConfig"
 	ConfigCenter_RestartApplication_FullMethodName = "/rpc.ConfigCenter/RestartApplication"
+	ConfigCenter_WatchConfig_FullMethodName        = "/rpc.ConfigCenter/WatchConfig"
 )
 
 // ConfigCenterClient is the client API for ConfigCenter service.
@@ -29,6 +30,7 @@ const (
 type ConfigCenterClient interface {
 	GetConfig(ctx context.Context, in *GetConfigRequest, opts ...grpc.CallOption) (*GetConfigResponse, error)
 	RestartApplication(ctx context.Context, in *RestartApplicationRequest, opts ...grpc.CallOption) (*RestartApplicationResponse, error)
+	WatchConfig(ctx context.Context, in *WatchConfigRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ConfigChangeEvent], error)
 }
 
 type configCenterClient struct {
@@ -59,12 +61,32 @@ func (c *configCenterClient) RestartApplication(ctx context.Context, in *Restart
 	return out, nil
 }
 
+func (c *configCenterClient) WatchConfig(ctx context.Context, in *WatchConfigRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ConfigChangeEvent], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &ConfigCenter_ServiceDesc.Streams[0], ConfigCenter_WatchConfig_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[WatchConfigRequest, ConfigChangeEvent]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ConfigCenter_WatchConfigClient = grpc.ServerStreamingClient[ConfigChangeEvent]
+
 // ConfigCenterServer is the server API for ConfigCenter service.
 // All implementations must embed UnimplementedConfigCenterServer
 // for forward compatibility.
 type ConfigCenterServer interface {
 	GetConfig(context.Context, *GetConfigRequest) (*GetConfigResponse, error)
 	RestartApplication(context.Context, *RestartApplicationRequest) (*RestartApplicationResponse, error)
+	WatchConfig(*WatchConfigRequest, grpc.ServerStreamingServer[ConfigChangeEvent]) error
 	mustEmbedUnimplementedConfigCenterServer()
 }
 
@@ -80,6 +102,9 @@ func (UnimplementedConfigCenterServer) GetConfig(context.Context, *GetConfigRequ
 }
 func (UnimplementedConfigCenterServer) RestartApplication(context.Context, *RestartApplicationRequest) (*RestartApplicationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RestartApplication not implemented")
+}
+func (UnimplementedConfigCenterServer) WatchConfig(*WatchConfigRequest, grpc.ServerStreamingServer[ConfigChangeEvent]) error {
+	return status.Error(codes.Unimplemented, "method WatchConfig not implemented")
 }
 func (UnimplementedConfigCenterServer) mustEmbedUnimplementedConfigCenterServer() {}
 func (UnimplementedConfigCenterServer) testEmbeddedByValue()                      {}
@@ -138,6 +163,17 @@ func _ConfigCenter_RestartApplication_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConfigCenter_WatchConfig_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(WatchConfigRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(ConfigCenterServer).WatchConfig(m, &grpc.GenericServerStream[WatchConfigRequest, ConfigChangeEvent]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ConfigCenter_WatchConfigServer = grpc.ServerStreamingServer[ConfigChangeEvent]
+
 // ConfigCenter_ServiceDesc is the grpc.ServiceDesc for ConfigCenter service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -154,6 +190,12 @@ var ConfigCenter_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ConfigCenter_RestartApplication_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "WatchConfig",
+			Handler:       _ConfigCenter_WatchConfig_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "pkg/rpc/main.proto",
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
+	"github.com/BingyanStudio/config-center-next/internal/event"
 	"github.com/BingyanStudio/config-center-next/internal/model"
 	"github.com/BingyanStudio/config-center-next/internal/utils"
 	uschema "github.com/BingyanStudio/config-center-next/internal/utils/schema"
@@ -129,6 +130,12 @@ func CreateConfig(c echo.Context) error {
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
+
+	go func() {
+		if app.CurrentVersionID != nil && version.ID == *app.CurrentVersionID {
+			event.Publish(event.ConfigChange{ApplicationName: app.Name, ConfigName: config.Name, Type: config.Type, Value: config.Value})
+		}
+	}()
 
 	return param.Ok(c, nil)
 }
@@ -272,6 +279,26 @@ func UpdateConfig(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
+	go func() {
+		if app.CurrentVersionID != nil && version.ID == *app.CurrentVersionID {
+			oldName := config.Name
+			newName, newType, newValue := oldName, config.Type, config.Value
+			if req.Name.Set {
+				newName = req.Name.Value
+			}
+			if req.Type.Set {
+				newType = req.Type.Value
+			}
+			if req.Value.Set {
+				newValue = req.Value.Value
+			}
+			if oldName != newName {
+				event.Publish(event.ConfigChange{ApplicationName: app.Name, ConfigName: oldName, Deleted: true})
+			}
+			event.Publish(event.ConfigChange{ApplicationName: app.Name, ConfigName: newName, Type: newType, Value: newValue})
+		}
+	}()
+
 	return param.Ok(c, nil)
 }
 
@@ -312,6 +339,12 @@ func DeleteConfig(c echo.Context) error {
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
+
+	go func() {
+		if app.CurrentVersionID != nil && version.ID == *app.CurrentVersionID {
+			event.Publish(event.ConfigChange{ApplicationName: app.Name, ConfigName: config.Name, Deleted: true})
+		}
+	}()
 
 	return param.Ok(c, nil)
 }
