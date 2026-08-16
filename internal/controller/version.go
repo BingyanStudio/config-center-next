@@ -86,6 +86,8 @@ func CreateVersion(c echo.Context) error {
 		}
 	}
 
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
+
 	return param.Ok(c, nil)
 }
 
@@ -155,6 +157,8 @@ func UpdateVersion(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
+
 	return param.Ok(c, nil)
 }
 
@@ -184,6 +188,8 @@ func DeleteVersion(c echo.Context) error {
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
+
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
 
 	return param.Ok(c, nil)
 }

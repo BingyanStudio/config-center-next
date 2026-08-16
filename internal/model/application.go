@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/go-playground/errors/v5"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
@@ -90,4 +91,12 @@ func DeleteApplication(ctx context.Context, id uint) error {
 	}
 
 	return nil
+}
+
+func TouchApplicationUpdatedAt(ctx context.Context, appID uint) {
+	if err := db.WithContext(ctx).Model(&Application{}).
+		Where("id = ?", appID).
+		UpdateColumn("updated_at", time.Now()).Error; err != nil {
+		logrus.Errorf("touch application updated_at failed: %v", err)
+	}
 }

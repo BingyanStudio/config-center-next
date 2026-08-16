@@ -131,6 +131,9 @@ func CreateConfig(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
+	model.TouchVersionUpdatedAt(c.Request().Context(), version.ID)
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
+
 	go func() {
 		if app.CurrentVersionID != nil && version.ID == *app.CurrentVersionID {
 			event.Publish(event.ConfigChange{ApplicationName: app.Name, ConfigName: config.Name, Type: config.Type, Value: config.Value})
@@ -279,6 +282,9 @@ func UpdateConfig(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
+	model.TouchVersionUpdatedAt(c.Request().Context(), version.ID)
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
+
 	go func() {
 		if app.CurrentVersionID != nil && version.ID == *app.CurrentVersionID {
 			oldName := config.Name
@@ -339,6 +345,9 @@ func DeleteConfig(c echo.Context) error {
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
+
+	model.TouchVersionUpdatedAt(c.Request().Context(), version.ID)
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
 
 	go func() {
 		if app.CurrentVersionID != nil && version.ID == *app.CurrentVersionID {

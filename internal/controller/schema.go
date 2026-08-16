@@ -86,6 +86,8 @@ func CreateSchema(c echo.Context) error {
 		return param.Error(c, 500, "", nil)
 	}
 
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
+
 	return param.Ok(c, nil)
 }
 
@@ -166,6 +168,8 @@ func UpdateSchema(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
+
 	return param.Ok(c, nil)
 }
 
@@ -195,6 +199,8 @@ func DeleteSchema(c echo.Context) error {
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
+
+	model.TouchApplicationUpdatedAt(c.Request().Context(), app.ID)
 
 	return param.Ok(c, nil)
 }
