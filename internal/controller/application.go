@@ -154,7 +154,7 @@ func UpdateApplication(c echo.Context) error {
 
 		var newCfgs []model.Config
 		if newCurrentID != nil {
-			cfgs, err := model.GetConfigs(ctx, *newCurrentID, model.QueryFilter{})
+			cfgs, err := model.GetConfigs(ctx, *newCurrentID, model.QueryFilter{Limit: -1})
 			if err != nil {
 				logrus.Errorf("notify: failed to get new configs (app=%q): %v", newName, err)
 				return

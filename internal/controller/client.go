@@ -27,7 +27,7 @@ func ClientGetConfigs(c echo.Context) error {
 		return param.Error(c, 500, "", err)
 	}
 
-	configs, err := model.GetConfigs(c.Request().Context(), currentVersion.ID, model.QueryFilter{})
+	configs, err := model.GetConfigs(c.Request().Context(), currentVersion.ID, model.QueryFilter{Limit: -1})
 	if err != nil {
 		return param.Error(c, 500, "", err)
 	}
