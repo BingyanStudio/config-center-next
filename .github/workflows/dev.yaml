@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'pkg/bycfg/**'
+      - 'README.md'
 
 jobs:
   build:
