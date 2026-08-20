@@ -4,7 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"time"
 
@@ -59,6 +62,32 @@ func getConfig[T any](appName string, configName string) (T, error) {
 	return parseValue[T](resp.Type, resp.Value)
 }
 
+func getConfigLocal[T any](filePath string) (T, error) {
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		var res T
+		return res, errors.Wrap(err, "failed to read local config file")
+	}
+	value := string(data)
+	ext := strings.ToLower(filepath.Ext(filePath))
+	switch ext {
+	case ".json":
+		return parseValue[T]("json", value)
+	case ".yaml", ".yml":
+		return parseValue[T]("yaml", value)
+	case ".toml":
+		return parseValue[T]("toml", value)
+	default:
+		for _, t := range []string{"json", "yaml", "toml"} {
+			if v, err := parseValue[T](t, value); err == nil {
+				return v, nil
+			}
+		}
+		var res T
+		return res, fmt.Errorf("failed to infer config type for %s: unable to parse as json, yaml, or toml", filePath)
+	}
+}
+
 type BycfgLogger interface {
 	Info(msg string, keyvals ...any)
 	Error(msg string, keyvals ...any)
@@ -96,6 +125,7 @@ func (p *BycfgParams[T]) setDefault() {
 type Bycfg[T any] struct {
 	applicationName string
 	configName      string
+	localPath       string
 	needRestart     func(oldValue, newValue T) bool
 	reloadCallback  func(newValue T) error
 	logger          BycfgLogger
@@ -152,6 +182,29 @@ func New[T any](applicationName string, configName string, p *BycfgParams[T]) (*
 	return &res, nil
 }
 
+func NewLocal[T any](filePath string, p *BycfgParams[T]) (*Bycfg[T], error) {
+	params := BycfgParams[T]{}
+	if p != nil {
+		params = *p
+	}
+	params.setDefault()
+
+	res := Bycfg[T]{
+		localPath:      filePath,
+		needRestart:    params.NeedRestart,
+		reloadCallback: params.ReloadCallback,
+		logger:         params.Logger,
+	}
+
+	value, err := getConfigLocal[T](filePath)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to load local config")
+	}
+
+	res.config = value
+	return &res, nil
+}
+
 func (c *Bycfg[T]) Get() T {
 	c.muConfig.RLock()
 	defer c.muConfig.RUnlock()
@@ -192,6 +245,9 @@ func (c *Bycfg[T]) apply(newValue T) (err error) {
 }
 
 func (c *Bycfg[T]) Reload() (err error) {
+	if c.localPath != "" {
+		return fmt.Errorf("reload not supported in local mode")
+	}
 	newValue, err := c.getConfig()
 	if err != nil {
 		return errors.Wrap(err, "failed to get config")
@@ -202,6 +258,10 @@ func (c *Bycfg[T]) Reload() (err error) {
 const watchReconnectBackoff = 5 * time.Second
 
 func (c *Bycfg[T]) Watch(ctx context.Context) {
+	if c.localPath != "" {
+		c.logger.Error("watch not supported in local mode", "config_path", c.localPath)
+		return
+	}
 	go func() {
 		for {
 			err := c.watchOnce(ctx)
