@@ -125,7 +125,7 @@ func (p *BycfgParams[T]) setDefault() {
 type Bycfg[T any] struct {
 	applicationName string
 	configName      string
-	localPath       string
+	localMode       bool
 	needRestart     func(oldValue, newValue T) bool
 	reloadCallback  func(newValue T) error
 	logger          BycfgLogger
@@ -190,7 +190,7 @@ func NewLocal[T any](filePath string, p *BycfgParams[T]) (*Bycfg[T], error) {
 	params.setDefault()
 
 	res := Bycfg[T]{
-		localPath:      filePath,
+		localMode:      true,
 		needRestart:    params.NeedRestart,
 		reloadCallback: params.ReloadCallback,
 		logger:         params.Logger,
@@ -199,6 +199,24 @@ func NewLocal[T any](filePath string, p *BycfgParams[T]) (*Bycfg[T], error) {
 	value, err := getConfigLocal[T](filePath)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to load local config")
+	}
+
+	res.config = value
+	return &res, nil
+}
+
+func NewLocalFromValue[T any](value T, p *BycfgParams[T]) (*Bycfg[T], error) {
+	params := BycfgParams[T]{}
+	if p != nil {
+		params = *p
+	}
+	params.setDefault()
+
+	res := Bycfg[T]{
+		localMode:      true,
+		needRestart:    params.NeedRestart,
+		reloadCallback: params.ReloadCallback,
+		logger:         params.Logger,
 	}
 
 	res.config = value
@@ -245,7 +263,7 @@ func (c *Bycfg[T]) apply(newValue T) (err error) {
 }
 
 func (c *Bycfg[T]) Reload() (err error) {
-	if c.localPath != "" {
+	if c.localMode {
 		return fmt.Errorf("reload not supported in local mode")
 	}
 	newValue, err := c.getConfig()
@@ -258,8 +276,8 @@ func (c *Bycfg[T]) Reload() (err error) {
 const watchReconnectBackoff = 5 * time.Second
 
 func (c *Bycfg[T]) Watch(ctx context.Context) {
-	if c.localPath != "" {
-		c.logger.Error("watch not supported in local mode", "config_path", c.localPath)
+	if c.localMode {
+		c.logger.Error("watch not supported in local mode")
 		return
 	}
 	go func() {
