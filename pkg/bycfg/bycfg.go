@@ -217,9 +217,8 @@ func NewLocalFromValue[T any](value T, p *BycfgParams[T]) (*Bycfg[T], error) {
 		needRestart:    params.NeedRestart,
 		reloadCallback: params.ReloadCallback,
 		logger:         params.Logger,
-	}
 
-	res.config = value
+		config: value}
 	return &res, nil
 }
 
