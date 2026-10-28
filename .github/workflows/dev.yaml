@@ -21,8 +21,8 @@ jobs:
     needs: build
     uses: BingyanStudio/actions/.github/workflows/update-deployment.yaml@main
     with:
-      name: config-center-next-dev
-      namespace: config-center-next-dev
+      name: config-center-next
+      namespace: config-center-next
       tag: ${{ github.sha }}
-      filename: config-center-next-dev.yaml
+      filename: config-center-next.yaml
       target: dev
