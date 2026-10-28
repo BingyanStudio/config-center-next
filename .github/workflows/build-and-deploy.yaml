@@ -1,9 +1,14 @@
-name: Build and deploy (prod)
+name: Build and deploy
 
 on:
   push:
     tags:
       - "*"
+    branches:
+      - main
+    paths-ignore:
+      - 'pkg/bycfg/**'
+      - 'README.md'
 
 jobs:
   build:
@@ -11,8 +16,6 @@ jobs:
     with:
       name: config-center-next
       tag: ${{ github.sha }}
-      context: .
-      dockerfile: Dockerfile
   
   deploy:
     needs: build
@@ -22,4 +25,4 @@ jobs:
       namespace: config-center-next
       tag: ${{ github.sha }}
       filename: config-center-next.yaml
-      target: prod
+      target: ${{ github.ref_type == 'tag' && 'prod' || 'dev' }}
