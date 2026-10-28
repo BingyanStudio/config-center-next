@@ -12,8 +12,8 @@ jobs:
   build:
     uses: BingyanStudio/actions/.github/workflows/build-and-push-image.yaml@main
     with:
-      name: config-center-next-dev
-      tag: ${{ github.sha }}
+      name: config-center-next
+      tag: dev-${{ github.sha }}
       context: .
       dockerfile: Dockerfile
   
@@ -23,6 +23,6 @@ jobs:
     with:
       name: config-center-next
       namespace: config-center-next
-      tag: ${{ github.sha }}
+      tag: dev-${{ github.sha }}
       filename: config-center-next.yaml
       target: dev
