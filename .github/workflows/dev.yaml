@@ -25,3 +25,4 @@ jobs:
       namespace: config-center-next-dev
       tag: ${{ github.sha }}
       filename: config-center-next-dev.yaml
+      target: dev
