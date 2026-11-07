@@ -9,11 +9,11 @@ import (
 	"github.com/BingyanStudio/config-center-next/internal/utils"
 	uschema "github.com/BingyanStudio/config-center-next/internal/utils/schema"
 	"github.com/go-playground/errors/v5"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"gorm.io/gorm"
 )
 
-func GetConfigs(c echo.Context) error {
+func GetConfigs(c *echo.Context) error {
 	var req param.GetConfigsRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -58,7 +58,7 @@ func GetConfigs(c echo.Context) error {
 	return param.Ok(c, resp)
 }
 
-func CreateConfig(c echo.Context) error {
+func CreateConfig(c *echo.Context) error {
 	var req param.CreateConfigRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -143,7 +143,7 @@ func CreateConfig(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func GetConfig(c echo.Context) error {
+func GetConfig(c *echo.Context) error {
 	var req param.ConfigPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -181,7 +181,7 @@ func GetConfig(c echo.Context) error {
 	return param.Ok(c, resp)
 }
 
-func UpdateConfig(c echo.Context) error {
+func UpdateConfig(c *echo.Context) error {
 	var req param.UpdateConfigRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -308,7 +308,7 @@ func UpdateConfig(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func DeleteConfig(c echo.Context) error {
+func DeleteConfig(c *echo.Context) error {
 	var req param.ConfigPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)

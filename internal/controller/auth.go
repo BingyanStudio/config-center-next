@@ -3,10 +3,10 @@ package controller
 import (
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
 	"github.com/BingyanStudio/config-center-next/internal/utils/auth"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
-func Login(c echo.Context) error {
+func Login(c *echo.Context) error {
 	var req param.LoginRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)

@@ -4,11 +4,11 @@ import (
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
 	"github.com/BingyanStudio/config-center-next/internal/model"
 	"github.com/go-playground/errors/v5"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"gorm.io/gorm"
 )
 
-func GetVersions(c echo.Context) error {
+func GetVersions(c *echo.Context) error {
 	var req param.GetVersionsRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -36,7 +36,7 @@ func GetVersions(c echo.Context) error {
 	return param.Ok(c, versions)
 }
 
-func CreateVersion(c echo.Context) error {
+func CreateVersion(c *echo.Context) error {
 	var req param.CreateVersionRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -91,7 +91,7 @@ func CreateVersion(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func GetVersion(c echo.Context) error {
+func GetVersion(c *echo.Context) error {
 	var req param.VersionPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -116,7 +116,7 @@ func GetVersion(c echo.Context) error {
 	return param.Ok(c, version)
 }
 
-func UpdateVersion(c echo.Context) error {
+func UpdateVersion(c *echo.Context) error {
 	var req param.UpdateVersionRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -162,7 +162,7 @@ func UpdateVersion(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func DeleteVersion(c echo.Context) error {
+func DeleteVersion(c *echo.Context) error {
 	var req param.VersionPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)

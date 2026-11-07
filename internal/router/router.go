@@ -5,7 +5,7 @@ import (
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
 	"github.com/BingyanStudio/config-center-next/internal/middleware"
 	"github.com/go-playground/validator/v10"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 func InitRouter(e *echo.Echo) {

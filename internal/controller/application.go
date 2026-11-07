@@ -9,14 +9,14 @@ import (
 	"github.com/BingyanStudio/config-center-next/internal/model"
 	"github.com/BingyanStudio/config-center-next/internal/utils/k8s"
 	"github.com/go-playground/errors/v5"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
 const eventTimeout = 5 * time.Second
 
-func GetApplications(c echo.Context) error {
+func GetApplications(c *echo.Context) error {
 	var req param.GetApplicationsRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -45,7 +45,7 @@ func GetApplications(c echo.Context) error {
 	return param.Ok(c, resp)
 }
 
-func CreateApplication(c echo.Context) error {
+func CreateApplication(c *echo.Context) error {
 	var req param.CreateApplicationRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -72,7 +72,7 @@ func CreateApplication(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func GetApplication(c echo.Context) error {
+func GetApplication(c *echo.Context) error {
 	var req param.ApplicationPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -94,7 +94,7 @@ func GetApplication(c echo.Context) error {
 	return param.Ok(c, resp)
 }
 
-func UpdateApplication(c echo.Context) error {
+func UpdateApplication(c *echo.Context) error {
 	var req param.UpdateApplicationRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -191,7 +191,7 @@ func UpdateApplication(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func DeleteApplication(c echo.Context) error {
+func DeleteApplication(c *echo.Context) error {
 	var req param.ApplicationPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -215,7 +215,7 @@ func DeleteApplication(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func RestartApplication(c echo.Context) error {
+func RestartApplication(c *echo.Context) error {
 	var req param.ApplicationPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)

@@ -4,8 +4,8 @@ import (
 	"time"
 
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 func LoginRateLimiter() echo.MiddlewareFunc {
@@ -18,10 +18,10 @@ func LoginRateLimiter() echo.MiddlewareFunc {
 				ExpiresIn: 3 * time.Minute,
 			},
 		),
-		IdentifierExtractor: func(c echo.Context) (string, error) {
+		IdentifierExtractor: func(c *echo.Context) (string, error) {
 			return c.RealIP(), nil
 		},
-		ErrorHandler: func(c echo.Context, err error) error {
+		ErrorHandler: func(c *echo.Context, err error) error {
 			return param.Error(c, 429, "too many login attempts, please try again later", nil)
 		},
 	})

@@ -7,11 +7,11 @@ import (
 	"github.com/BingyanStudio/config-center-next/internal/model"
 	uschema "github.com/BingyanStudio/config-center-next/internal/utils/schema"
 	"github.com/go-playground/errors/v5"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"gorm.io/gorm"
 )
 
-func GetSchemas(c echo.Context) error {
+func GetSchemas(c *echo.Context) error {
 	var req param.GetSchemasRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -39,7 +39,7 @@ func GetSchemas(c echo.Context) error {
 	return param.Ok(c, schemas)
 }
 
-func CreateSchema(c echo.Context) error {
+func CreateSchema(c *echo.Context) error {
 	var req param.CreateSchemaRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -91,7 +91,7 @@ func CreateSchema(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func GetSchema(c echo.Context) error {
+func GetSchema(c *echo.Context) error {
 	var req param.SchemaPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -116,7 +116,7 @@ func GetSchema(c echo.Context) error {
 	return param.Ok(c, schema)
 }
 
-func UpdateSchema(c echo.Context) error {
+func UpdateSchema(c *echo.Context) error {
 	var req param.UpdateSchemaRequest
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
@@ -173,7 +173,7 @@ func UpdateSchema(c echo.Context) error {
 	return param.Ok(c, nil)
 }
 
-func DeleteSchema(c echo.Context) error {
+func DeleteSchema(c *echo.Context) error {
 	var req param.SchemaPathParams
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)

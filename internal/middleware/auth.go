@@ -3,13 +3,13 @@ package middleware
 import (
 	"github.com/BingyanStudio/config-center-next/internal/config"
 	"github.com/golang-jwt/jwt/v5"
-	echojwt "github.com/labstack/echo-jwt/v4"
-	"github.com/labstack/echo/v4"
+	echojwt "github.com/labstack/echo-jwt/v5"
+	"github.com/labstack/echo/v5"
 )
 
 func AdminAuth() echo.MiddlewareFunc {
 	return echojwt.WithConfig(echojwt.Config{
-		NewClaimsFunc: func(c echo.Context) jwt.Claims { return new(jwt.RegisteredClaims) },
+		NewClaimsFunc: func(c *echo.Context) jwt.Claims { return new(jwt.RegisteredClaims) },
 		SigningKey:    config.C.JwtSecret,
 		SigningMethod: "HS256",
 	})

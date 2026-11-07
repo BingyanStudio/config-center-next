@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/BingyanStudio/config-center-next/internal/model"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/sirupsen/logrus"
 )
 
@@ -18,11 +18,11 @@ type Response struct {
 	Data    any    `json:"data"`
 }
 
-func Ok(c echo.Context, data any) error {
+func Ok(c *echo.Context, data any) error {
 	return c.JSON(200, Response{Code: 200, Message: "ok", Data: data})
 }
 
-func Error(c echo.Context, code int, message string, err error) error {
+func Error(c *echo.Context, code int, message string, err error) error {
 	if err != nil {
 		logrus.Error(err)
 	}

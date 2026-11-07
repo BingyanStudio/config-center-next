@@ -5,13 +5,13 @@ import (
 	"github.com/BingyanStudio/config-center-next/internal/model"
 	"github.com/BingyanStudio/config-center-next/internal/utils"
 	"github.com/go-playground/errors/v5"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"gorm.io/gorm"
 )
 
 func AccessControl() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) error {
+		return func(c *echo.Context) error {
 			clientIP := c.RealIP()
 
 			if utils.IsInternalIP(clientIP) {

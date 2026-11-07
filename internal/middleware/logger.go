@@ -1,8 +1,8 @@
 package middleware
 
 import (
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 	"github.com/sirupsen/logrus"
 )
 
@@ -12,8 +12,7 @@ func Logger() echo.MiddlewareFunc {
 		LogStatus:   true,
 		LogRemoteIP: true,
 		LogMethod:   true,
-		LogError:    true,
-		LogValuesFunc: func(c echo.Context, v middleware.RequestLoggerValues) error {
+		LogValuesFunc: func(c *echo.Context, v middleware.RequestLoggerValues) error {
 			fields := logrus.Fields{
 				"method": v.Method,
 				"uri":    v.URI,

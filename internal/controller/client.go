@@ -5,11 +5,11 @@ import (
 	"github.com/BingyanStudio/config-center-next/internal/model"
 	"github.com/BingyanStudio/config-center-next/internal/utils/k8s"
 	"github.com/go-playground/errors/v5"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"gorm.io/gorm"
 )
 
-func ClientGetConfigs(c echo.Context) error {
+func ClientGetConfigs(c *echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplicationByName(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
@@ -44,7 +44,7 @@ func ClientGetConfigs(c echo.Context) error {
 	return param.Ok(c, resp)
 }
 
-func ClientGetConfig(c echo.Context) error {
+func ClientGetConfig(c *echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplicationByName(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
@@ -79,7 +79,7 @@ func ClientGetConfig(c echo.Context) error {
 	return param.Ok(c, resp)
 }
 
-func ClientGetConfigRaw(c echo.Context) error {
+func ClientGetConfigRaw(c *echo.Context) error {
 	appName := c.Param("app_name")
 	app, err := model.GetApplicationByName(c.Request().Context(), appName)
 	if errors.Cause(err) == gorm.ErrRecordNotFound {
@@ -109,7 +109,7 @@ func ClientGetConfigRaw(c echo.Context) error {
 	return c.String(200, config.Value)
 }
 
-func ClientRestartApplication(c echo.Context) error {
+func ClientRestartApplication(c *echo.Context) error {
 	// only allow restart requests from cluster
 	if !c.Get("from_cluster").(bool) {
 		return param.Error(c, 403, "access denied", nil)
