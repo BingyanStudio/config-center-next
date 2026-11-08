@@ -2,110 +2,35 @@ package controller
 
 import (
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
-	"github.com/BingyanStudio/config-center-next/internal/model"
-	"github.com/BingyanStudio/config-center-next/internal/utils/k8s"
-	"github.com/go-playground/errors/v5"
+	"github.com/BingyanStudio/config-center-next/internal/service"
 	"github.com/labstack/echo/v5"
-	"gorm.io/gorm"
 )
 
 func ClientGetConfigs(c *echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplicationByName(c.Request().Context(), appName)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not exist", nil)
-	}
+	configs, err := service.GetCurrentConfigs(c.Request().Context(), c.Param("app_name"))
 	if err != nil {
-		return param.Error(c, 500, "", err)
+		return param.ServiceError(c, err)
 	}
-
-	currentVersion, err := model.GetVersionByID(c.Request().Context(), *app.CurrentVersionID)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "version not exist", nil)
-	}
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
-	configs, err := model.GetConfigs(c.Request().Context(), currentVersion.ID, model.QueryFilter{Limit: -1})
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
-	resp := []param.GetConfigResponse{}
+	resp := make([]param.GetConfigResponse, 0, len(configs))
 	for _, config := range configs {
-		res, err := param.ToGetConfigResponse(c.Request().Context(), config)
-		if err != nil {
-			return param.Error(c, 500, "", err)
-		}
-		resp = append(resp, *res)
+		resp = append(resp, *param.ToGetConfigResponse(config))
 	}
-
 	return param.Ok(c, resp)
 }
 
 func ClientGetConfig(c *echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplicationByName(c.Request().Context(), appName)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not exist", nil)
-	}
+	config, err := service.GetCurrentConfigInfo(c.Request().Context(), c.Param("app_name"), c.Param("config_name"))
 	if err != nil {
-		return param.Error(c, 500, "", err)
+		return param.ServiceError(c, err)
 	}
-
-	currentVersion, err := model.GetVersionByID(c.Request().Context(), *app.CurrentVersionID)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "version not exist", nil)
-	}
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
-	configName := c.Param("config_name")
-	config, err := model.GetVersionConfigByName(c.Request().Context(), currentVersion.ID, configName)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "config not exist", nil)
-	}
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
-	resp, err := param.ToGetConfigResponse(c.Request().Context(), *config)
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
-	return param.Ok(c, resp)
+	return param.Ok(c, param.ToGetConfigResponse(*config))
 }
 
 func ClientGetConfigRaw(c *echo.Context) error {
-	appName := c.Param("app_name")
-	app, err := model.GetApplicationByName(c.Request().Context(), appName)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not exist", nil)
-	}
+	config, err := service.GetCurrentConfig(c.Request().Context(), c.Param("app_name"), c.Param("config_name"))
 	if err != nil {
-		return param.Error(c, 500, "", err)
+		return param.ServiceError(c, err)
 	}
-
-	currentVersion, err := model.GetVersionByID(c.Request().Context(), *app.CurrentVersionID)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "version not exist", nil)
-	}
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
-	configName := c.Param("config_name")
-	config, err := model.GetVersionConfigByName(c.Request().Context(), currentVersion.ID, configName)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "config not exist", nil)
-	}
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
 	return c.String(200, config.Value)
 }
 
@@ -114,24 +39,8 @@ func ClientRestartApplication(c *echo.Context) error {
 	if !c.Get("from_cluster").(bool) {
 		return param.Error(c, 403, "access denied", nil)
 	}
-
-	appName := c.Param("app_name")
-	app, err := model.GetApplicationByName(c.Request().Context(), appName)
-	if errors.Cause(err) == gorm.ErrRecordNotFound {
-		return param.Error(c, 404, "application not exist", nil)
+	if err := service.RestartApplicationByName(c.Request().Context(), c.Param("app_name")); err != nil {
+		return param.ServiceError(c, err)
 	}
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
-	if app.K8sNamespace == "" || app.K8sDeployment == "" {
-		return param.Error(c, 400, "application is not associated with a k8s deployment", nil)
-	}
-
-	err = k8s.RestartDeployment(c.Request().Context(), app.K8sNamespace, app.K8sDeployment)
-	if err != nil {
-		return param.Error(c, 500, "", err)
-	}
-
 	return param.Ok(c, nil)
 }

@@ -2,7 +2,7 @@ package controller
 
 import (
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
-	"github.com/BingyanStudio/config-center-next/internal/utils/auth"
+	"github.com/BingyanStudio/config-center-next/internal/service"
 	"github.com/labstack/echo/v5"
 )
 
@@ -11,13 +11,10 @@ func Login(c *echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return param.Error(c, 400, "", nil)
 	}
-	if err := c.Validate(&req); err != nil {
-		return param.Error(c, 400, "", nil)
-	}
 
-	token, err := auth.GetToken(req.Code)
+	token, err := service.Login(req.Code)
 	if err != nil {
-		return param.Error(c, 401, "", nil)
+		return param.ServiceError(c, err)
 	}
 
 	return param.Ok(c, token)

@@ -1,11 +1,10 @@
 package param
 
 import (
-	"context"
 	"time"
 
-	"github.com/BingyanStudio/config-center-next/internal/model"
-	"github.com/go-playground/errors/v5"
+	"github.com/BingyanStudio/config-center-next/internal/service"
+	"github.com/BingyanStudio/config-center-next/internal/utils"
 )
 
 type ApplicationPathParams struct {
@@ -17,38 +16,6 @@ type GetApplicationsRequest struct {
 	AllowExternal *bool  `query:"allow_external"`
 	OrderParams
 	PaginationParams
-}
-
-var appOrderAllowFields = map[string]bool{
-	"name":           true,
-	"allow_external": true,
-	"created_at":     true,
-	"updated_at":     true,
-}
-
-func (req *GetApplicationsRequest) ToQueryFilter() (*model.QueryFilter, error) {
-	fliter := model.QueryFilter{
-		Where: map[string]any{},
-	}
-
-	if req.Name != "" {
-		fliter.Where["name"] = req.Name
-	}
-	if req.AllowExternal != nil {
-		fliter.Where["allow_external"] = *req.AllowExternal
-	}
-
-	err := ApplyOrderParams(req.OrderParams, &fliter, appOrderAllowFields)
-	if err != nil {
-		return nil, errors.Wrap(err, "failed to apply order params")
-	}
-
-	err = ApplyPaginationParams(req.PaginationParams, &fliter)
-	if err != nil {
-		return nil, errors.Wrap(err, "failed to apply pagination params")
-	}
-
-	return &fliter, nil
 }
 
 type GetApplicationResponse struct {
@@ -64,45 +31,37 @@ type GetApplicationResponse struct {
 	Comment            string    `json:"comment"`
 }
 
-func ToGetApplicationResponse(ctx context.Context, app *model.Application) (*GetApplicationResponse, error) {
-	res := &GetApplicationResponse{
-		ID:            app.ID,
-		CreatedAt:     app.CreatedAt,
-		UpdatedAt:     app.UpdatedAt,
-		Name:          app.Name,
-		AllowExternal: app.AllowExternal,
-		K8sNamespace:  app.K8sNamespace,
-		K8sDeployment: app.K8sDeployment,
-		Comment:       app.Comment,
+func ToGetApplicationResponse(info service.ApplicationInfo) *GetApplicationResponse {
+	app := info.Application
+	return &GetApplicationResponse{
+		ID:                 app.ID,
+		CreatedAt:          app.CreatedAt,
+		UpdatedAt:          app.UpdatedAt,
+		Name:               app.Name,
+		CurrentVersionID:   app.CurrentVersionID,
+		CurrentVersionName: info.CurrentVersionName,
+		AllowExternal:      app.AllowExternal,
+		K8sNamespace:       app.K8sNamespace,
+		K8sDeployment:      app.K8sDeployment,
+		Comment:            app.Comment,
 	}
-
-	if app.CurrentVersionID != nil {
-		version, err := model.GetVersionByID(ctx, *app.CurrentVersionID)
-		if err != nil {
-			return nil, errors.Wrap(err, "failed to make get application response")
-		}
-		res.CurrentVersionID = &version.ID
-		res.CurrentVersionName = &version.Name
-	}
-
-	return res, nil
 }
 
 type CreateApplicationRequest struct {
-	Name               string `json:"name" validate:"required,max=63"`
-	DefaultVersionName string `json:"default_version_name" validate:"required,max=63"`
+	Name               string `json:"name"`
+	DefaultVersionName string `json:"default_version_name"`
 	AllowExternal      bool   `json:"allow_external"`
-	K8sNamespace       string `json:"k8s_namespace" validate:"max=63"`
-	K8sDeployment      string `json:"k8s_deployment" validate:"max=63"`
+	K8sNamespace       string `json:"k8s_namespace"`
+	K8sDeployment      string `json:"k8s_deployment"`
 	Comment            string `json:"comment"`
 }
 
 type UpdateApplicationRequest struct {
 	ApplicationPathParams
-	Name             Option[string] `json:"name" validate:"max=63" column:"name"`
-	CurrentVersionID Option[uint]   `json:"current_version_id" column:"current_version_id"`
-	AllowExternal    Option[bool]   `json:"allow_external" column:"allow_external"`
-	K8sNamespace     Option[string] `json:"k8s_namespace" validate:"max=63" column:"k8s_namespace"`
-	K8sDeployment    Option[string] `json:"k8s_deployment" validate:"max=63" column:"k8s_deployment"`
-	Comment          Option[string] `json:"comment" column:"comment"`
+	Name             utils.Option[string] `json:"name"`
+	CurrentVersionID utils.Option[uint]   `json:"current_version_id"`
+	AllowExternal    utils.Option[bool]   `json:"allow_external"`
+	K8sNamespace     utils.Option[string] `json:"k8s_namespace"`
+	K8sDeployment    utils.Option[string] `json:"k8s_deployment"`
+	Comment          utils.Option[string] `json:"comment"`
 }

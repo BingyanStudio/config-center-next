@@ -123,7 +123,7 @@ func DeleteVersion(ctx context.Context, appID uint, versionID uint) error {
 			return errors.Wrap(err, "failed to get application record")
 		}
 
-		if *app.CurrentVersionID == version.ID {
+		if app.CurrentVersionID != nil && *app.CurrentVersionID == version.ID {
 			_, err := gorm.G[Application](tx).Where("id = ?", app.ID).Update(ctx, "current_version_id", nil)
 			if err != nil {
 				return errors.Wrap(err, "failed to update application record")
