@@ -5,7 +5,7 @@ info:
   description: |-
     以 internal/router、controller、service、model 的实现为准。HTTP 服务监听 8080 端口；gRPC 不在本文档范围内。
 
-    除原始配置、健康检查、MCP 及中间件错误外，响应均为 {code, message, data}：code 等于 HTTP 状态码，成功时 message 为 ok，失败时 data 为 null；没有业务错误消息时 message 为空字符串。创建、更新、删除均使用 HTTP 200，而非 201/204。
+    除原始配置、健康检查及中间件错误外，响应均为 {code, message, data}：code 等于 HTTP 状态码，成功时 message 为 ok，失败时 data 为 null；没有业务错误消息时 message 为空字符串。创建、更新、删除均使用 HTTP 200，而非 201/204。
 
     管理接口使用 /login 签发的 HS256 JWT（有效期 24 小时），通过 Authorization: Bearer <token> 发送。客户端接口不使用 JWT，但受来源 IP 和应用 allow_external 控制。服务使用 X-Real-IP 解析来源地址，部署时应由可信代理设置该请求头。
 
@@ -27,8 +27,6 @@ tags:
     description: JSON Schema 管理
   - name: 系统
     description: 健康检查
-  - name: MCP
-    description: 可选管理员 MCP 入口
 paths:
   /client/{app_name}:
     get:
@@ -811,87 +809,6 @@ paths:
         '500':
           $ref: '#/components/responses/Error500'
       operationId: clientRestartApplication
-  /mcp:
-    post:
-      tags:
-        - MCP
-      summary: 调用管理员 MCP 服务
-      description: '仅在环境变量 ENABLE_MCP 存在时注册（包括空值）；否则返回 404。复用管理员 JWT 鉴权。使用 MCP Streamable HTTP，无状态、优先返回
-        JSON，不使用 REST 的 {code, message, data} 包装。无需 Mcp-Session-Id；GET、DELETE 等非 POST 方法默认返回 405（Allow:
-        POST）。支持通过 tools/list 发现应用、版本、Schema 和配置管理工具。跨站请求受 Go CrossOriginProtection 限制。具体消息格式按协商的 MCP
-        协议版本执行；本节描述单条消息，旧协议的批量消息不在此展开。'
-      parameters:
-        - name: Accept
-          in: header
-          required: true
-          description: 必须同时接受 application/json 和 text/event-stream。
-          schema:
-            type: string
-          example: application/json, text/event-stream
-        - name: MCP-Protocol-Version
-          in: header
-          description: MCP 协议版本，按 MCP 握手/协议要求传递。
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/MCPRequest'
-            example:
-              jsonrpc: '2.0'
-              id: 1
-              method: tools/list
-              params: {}
-      responses:
-        '200':
-          description: MCP JSON-RPC 结果或错误；协议订阅监听可返回 SSE。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MCPResponse'
-            text/event-stream:
-              schema:
-                type: string
-        '202':
-          description: 通知已接收，无响应体。
-        '400':
-          description: 协议版本、请求头或消息不合法；可返回纯文本或 JSON-RPC 错误。
-          content:
-            text/plain:
-              schema:
-                type: string
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MCPResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          description: 跨站或不可信主机请求被拒绝。
-          content:
-            text/plain:
-              schema:
-                type: string
-        '404':
-          description: ENABLE_MCP 未设置时路由未注册，返回 Echo 默认错误。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MiddlewareError'
-        '415':
-          description: Content-Type 必须为 application/json。
-          content:
-            text/plain:
-              schema:
-                type: string
-        '500':
-          description: MCP 连接初始化失败。
-          content:
-            text/plain:
-              schema:
-                type: string
-      operationId: mCP
 components:
   schemas:
     application:
@@ -1557,66 +1474,6 @@ components:
           title: 注释
           description: ' 省略保持原值；null 等价于空字符串。'
       description: 部分更新，所有字段可省略。省略字段保持原值；显式 null 不等于省略。
-    MCPRequest:
-      type: object
-      required:
-        - jsonrpc
-        - method
-      properties:
-        jsonrpc:
-          type: string
-          const: '2.0'
-          minLength: 1
-        id:
-          type:
-            - string
-            - integer
-          description: 请求 ID；通知省略此字段。
-        method:
-          type: string
-          description: MCP 方法，如 initialize、tools/list、tools/call。
-          minLength: 1
-        params:
-          type: object
-          additionalProperties: true
-      description: MCP JSON-RPC 消息；具体方法参数由 MCP 协议及 tools/list 返回的 inputSchema 定义。
-    MCPResponse:
-      type: object
-      required:
-        - jsonrpc
-        - id
-      properties:
-        jsonrpc:
-          type: string
-          const: '2.0'
-        id:
-          type:
-            - string
-            - integer
-            - 'null'
-        result: {}
-        error:
-          type: object
-          required:
-            - code
-            - message
-          properties:
-            code:
-              type: integer
-            message:
-              type: string
-            data: {}
-      oneOf:
-        - required:
-            - result
-          not:
-            required:
-              - error
-        - required:
-            - error
-          not:
-            required:
-              - result
   parameters:
     app_id:
       name: app_id
