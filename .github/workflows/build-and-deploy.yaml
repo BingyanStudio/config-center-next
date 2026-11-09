@@ -8,7 +8,9 @@ on:
       - main
     paths-ignore:
       - 'pkg/bycfg/**'
+      - '.mirrord/**'
       - 'README.md'
+      - 'openapi.yaml'
 
 jobs:
   build:
