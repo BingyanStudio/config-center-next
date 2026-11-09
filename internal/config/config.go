@@ -14,12 +14,14 @@ type AppConfig struct {
 	OidcRedirectURL string `validate:"required"`
 	JwtSecret       []byte `validate:"required,min=1"`
 	Debug           bool
+	EnableMCP       bool
 }
 
 var C AppConfig
 
 func init() {
 	_, debug := os.LookupEnv("DEBUG")
+	_, enableMCP := os.LookupEnv("ENABLE_MCP")
 	C = AppConfig{
 		DSN:             os.Getenv("DSN"),
 		OidcID:          os.Getenv("OIDC_ID"),
@@ -27,6 +29,7 @@ func init() {
 		OidcRedirectURL: os.Getenv("OIDC_REDIRECT_URL"),
 		JwtSecret:       []byte(os.Getenv("JWT_SECRET")),
 		Debug:           debug,
+		EnableMCP:       enableMCP,
 	}
 
 	v := validator.New()

@@ -1,12 +1,17 @@
 package router
 
 import (
+	"github.com/BingyanStudio/config-center-next/internal/config"
 	"github.com/BingyanStudio/config-center-next/internal/controller"
+	"github.com/BingyanStudio/config-center-next/internal/mcpserver"
 	"github.com/BingyanStudio/config-center-next/internal/middleware"
 	"github.com/labstack/echo/v5"
 )
 
 func InitRouter(e *echo.Echo) {
+	if config.C.EnableMCP {
+		e.Any("/mcp", echo.WrapHandler(mcpserver.NewHandler()), middleware.AdminAuth())
+	}
 
 	clientGroup := e.Group("/client", middleware.AccessControl())
 	clientGroup.GET("/:app_name", controller.ClientGetConfigs)
