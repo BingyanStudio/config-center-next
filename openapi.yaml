@@ -3,145 +3,27 @@ info:
   title: Config Center Next HTTP API
   version: 1.0.0
   description: |-
-    以 internal/router、controller、service、model 的实现为准。HTTP 服务监听 8080 端口；gRPC 不在本文档范围内。
+    配置中心 HTTP API，监听 8080；不含 gRPC。
 
-    除原始配置、健康检查及中间件错误外，响应均为 {code, message, data}：code 等于 HTTP 状态码，成功时 message 为 ok，失败时 data 为 null；没有业务错误消息时 message 为空字符串。创建、更新、删除均使用 HTTP 200，而非 201/204。
-
-    管理接口使用 /login 签发的 HS256 JWT（有效期 24 小时），通过 Authorization: Bearer <token> 发送。客户端接口不使用 JWT，但受来源 IP 和应用 allow_external 控制。服务使用 X-Real-IP 解析来源地址，部署时应由可信代理设置该请求头。
-
-    列表的 data 直接为数组，不包含 total 等分页元数据；未指定 limit 时不限制数量。order 支持逗号分隔字段及前缀 -（降序），但底层使用 map 存储，不保证多字段排序优先级。
-
-    PUT 为部分更新：省略字段保持原值，空对象不显式修改业务字段，但仍执行校验及更新时间戳等业务流程。字符串/布尔字段显式 null 被 Go JSON 解码为零值（空字符串/false），不是省略；名称和类型等仍需通过业务校验。schema_id 的 null 用于解除关联。
+    - 认证：admin 使用 /login 签发的 JWT；client 按来源 IP 限制访问。X-Real-IP 须由可信代理设置。
+    - 响应：通常为 {code, message, data}，code 等于 HTTP 状态码；成功 message=ok，失败 data=null，无错误详情时 message 为空。原始配置、健康检查及中间件错误除外。增删改成功均返回 200、data=null。
+    - 列表：data 为数组，无分页元数据；limit 默认不限。order 以逗号分隔，- 表示降序，多字段优先级不保证；非法字段返回 400。
+    - 更新：PUT 为部分更新，省略字段不变；空对象仍校验并更新时间戳。字符串/布尔字段的 null 分别为空字符串/false，仍须校验；schema_id=null 解绑。
 tags:
-  - name: 客户端
-    description: 当前版本配置与内网重启
-  - name: 认证
-    description: OIDC 登录
-  - name: 应用
-    description: 应用管理
-  - name: 版本
-    description: 版本管理
-  - name: 配置
-    description: 配置管理
-  - name: Schema
-    description: JSON Schema 管理
-  - name: 系统
-    description: 健康检查
+  - name: admin
+    description: 应用、版本、配置及 JSON Schema 管理，以及应用重启；均需 JWT 认证。
+  - name: client
+    description: 读取应用当前版本配置，不使用 JWT；访问受来源 IP 和应用 allow_external 控制。应用重启始终仅允许内网来源，即使 allow_external=true 也不允许外部来源。
+  - name: auth
+    description: 使用 OIDC authorization code 登录并换取 JWT。
+  - name: health
+    description: 检查配置中心是否在线，无需认证。
 paths:
-  /client/{app_name}:
-    get:
-      tags:
-        - 客户端
-      summary: 获取所有配置
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/app_name'
-      responses:
-        '200':
-          description: 成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/configListResponse'
-        '403':
-          $ref: '#/components/responses/Error403'
-        '404':
-          $ref: '#/components/responses/Error404'
-        '500':
-          $ref: '#/components/responses/Error500'
-      description: 读取应用当前版本。私有地址、回环地址或链路本地单播地址可直接访问；其他来源仅在应用 allow_external=true 时允许访问，否则返回 403（外部来源访问不存在的应用也返回
-        403）。应用、当前版本或配置不存在时返回 404。
-      operationId: clientGetConfigs
-  /client/{app_name}/{config_name}:
-    get:
-      tags:
-        - 客户端
-      summary: 获取某个配置
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/app_name'
-        - $ref: '#/components/parameters/config_name'
-      responses:
-        '200':
-          description: 成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/configResponse'
-        '403':
-          $ref: '#/components/responses/Error403'
-        '404':
-          $ref: '#/components/responses/Error404'
-        '500':
-          $ref: '#/components/responses/Error500'
-      description: 读取应用当前版本。私有地址、回环地址或链路本地单播地址可直接访问；其他来源仅在应用 allow_external=true 时允许访问，否则返回 403（外部来源访问不存在的应用也返回
-        403）。应用、当前版本或配置不存在时返回 404。
-      operationId: clientGetConfig
-  /client/{app_name}/{config_name}/raw:
-    get:
-      tags:
-        - 客户端
-      summary: 获取配置字符串
-      security: []
-      description: |-
-        读取应用当前版本。私有地址、回环地址或链路本地单播地址可直接访问；其他来源仅在应用 allow_external=true 时允许访问，否则返回 403（外部来源访问不存在的应用也返回 403）。应用、当前版本或配置不存在时返回 404。
-
-        仅返回配置原始字符串，Content-Type 为 text/plain; charset=UTF-8，不包裹 JSON；即使配置类型为 json/yaml/toml 也不会解析或转换。
-      parameters:
-        - $ref: '#/components/parameters/app_name'
-        - $ref: '#/components/parameters/config_name'
-      responses:
-        '200':
-          description: 配置原文
-          content:
-            text/plain:
-              schema:
-                type: string
-        '403':
-          $ref: '#/components/responses/Error403'
-        '404':
-          $ref: '#/components/responses/Error404'
-        '500':
-          $ref: '#/components/responses/Error500'
-      operationId: clientGetConfigRaw
-  /login:
-    post:
-      tags:
-        - 认证
-      summary: 登录
-      security: []
-      description: 使用非空 OIDC authorization code 换取 JWT。按来源 IP 限流，速率 1 次/秒、突发容量 5。
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginRequest'
-            example:
-              code: oidc-authorization-code
-      responses:
-        '200':
-          description: 成功
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LoginResponse'
-        '400':
-          $ref: '#/components/responses/Error400'
-        '401':
-          $ref: '#/components/responses/Error401'
-        '429':
-          description: 登录频率超限；message 为 rate limit exceeded。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MiddlewareError'
-      operationId: login
   /admin/applications:
     get:
       tags:
-        - 应用
-      summary: 获取所有应用
+        - admin
+      summary: 列出应用
       parameters:
         - $ref: '#/components/parameters/name'
         - name: allow_external
@@ -174,7 +56,7 @@ paths:
       operationId: getApplications
     post:
       tags:
-        - 应用
+        - admin
       summary: 创建应用
       requestBody:
         required: true
@@ -208,8 +90,8 @@ paths:
   /admin/applications/{app_id}:
     get:
       tags:
-        - 应用
-      summary: 获取某个应用
+        - admin
+      summary: 获取应用详情
       parameters:
         - $ref: '#/components/parameters/app_id'
       responses:
@@ -230,7 +112,7 @@ paths:
       operationId: getApplication
     put:
       tags:
-        - 应用
+        - admin
       summary: 修改应用
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -264,7 +146,7 @@ paths:
       operationId: updateApplication
     delete:
       tags:
-        - 应用
+        - admin
       summary: 删除应用
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -288,8 +170,8 @@ paths:
   /admin/applications/{app_id}/restart:
     post:
       tags:
-        - 应用
-      summary: 重启应用
+        - admin
+      summary: 按应用 ID 重启应用
       description: 重启应用关联的 Kubernetes Deployment；k8s_namespace 或 k8s_deployment 为空返回 400，Kubernetes 调用失败返回
         500。无需请求体。
       parameters:
@@ -313,8 +195,8 @@ paths:
   /admin/applications/{app_id}/versions:
     get:
       tags:
-        - 版本
-      summary: 获取所有版本
+        - admin
+      summary: 列出应用的版本
       parameters:
         - $ref: '#/components/parameters/app_id'
         - $ref: '#/components/parameters/name'
@@ -344,7 +226,7 @@ paths:
       operationId: getVersions
     post:
       tags:
-        - 版本
+        - admin
       summary: 创建版本
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -379,8 +261,8 @@ paths:
   /admin/applications/{app_id}/versions/{version_id}:
     get:
       tags:
-        - 版本
-      summary: 获取某个版本
+        - admin
+      summary: 获取版本详情
       parameters:
         - $ref: '#/components/parameters/app_id'
         - $ref: '#/components/parameters/version_id'
@@ -402,7 +284,7 @@ paths:
       operationId: getVersion
     put:
       tags:
-        - 版本
+        - admin
       summary: 修改版本
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -435,7 +317,7 @@ paths:
       operationId: updateVersion
     delete:
       tags:
-        - 版本
+        - admin
       summary: 删除版本
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -460,8 +342,8 @@ paths:
   /admin/applications/{app_id}/versions/{version_id}/configs:
     get:
       tags:
-        - 配置
-      summary: 获取所有配置
+        - admin
+      summary: 列出指定版本的配置
       parameters:
         - $ref: '#/components/parameters/app_id'
         - $ref: '#/components/parameters/version_id'
@@ -497,7 +379,7 @@ paths:
       operationId: getConfigs
     post:
       tags:
-        - 配置
+        - admin
       summary: 创建配置
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -536,8 +418,8 @@ paths:
   /admin/applications/{app_id}/versions/{version_id}/configs/{config_id}:
     get:
       tags:
-        - 配置
-      summary: 获取某个配置
+        - admin
+      summary: 获取指定版本的配置详情
       parameters:
         - $ref: '#/components/parameters/app_id'
         - $ref: '#/components/parameters/version_id'
@@ -560,7 +442,7 @@ paths:
       operationId: getConfig
     put:
       tags:
-        - 配置
+        - admin
       summary: 修改配置
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -596,7 +478,7 @@ paths:
       operationId: updateConfig
     delete:
       tags:
-        - 配置
+        - admin
       summary: 删除配置
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -621,8 +503,8 @@ paths:
   /admin/applications/{app_id}/schemas:
     get:
       tags:
-        - Schema
-      summary: 获取所有 schema
+        - admin
+      summary: 列出应用的 Schema
       parameters:
         - $ref: '#/components/parameters/app_id'
         - $ref: '#/components/parameters/name'
@@ -652,8 +534,8 @@ paths:
       operationId: getSchemas
     post:
       tags:
-        - Schema
-      summary: 创建 schema
+        - admin
+      summary: 创建 Schema
       parameters:
         - $ref: '#/components/parameters/app_id'
       requestBody:
@@ -687,8 +569,8 @@ paths:
   /admin/applications/{app_id}/schemas/{schema_id}:
     get:
       tags:
-        - Schema
-      summary: 获取某个 schema
+        - admin
+      summary: 获取 Schema 详情
       parameters:
         - $ref: '#/components/parameters/app_id'
         - $ref: '#/components/parameters/schema_id'
@@ -710,8 +592,8 @@ paths:
       operationId: getSchema
     put:
       tags:
-        - Schema
-      summary: 修改 schema
+        - admin
+      summary: 修改 Schema
       parameters:
         - $ref: '#/components/parameters/app_id'
         - $ref: '#/components/parameters/schema_id'
@@ -744,8 +626,8 @@ paths:
       operationId: updateSchema
     delete:
       tags:
-        - Schema
-      summary: 删除 schema
+        - admin
+      summary: 删除 Schema
       parameters:
         - $ref: '#/components/parameters/app_id'
         - $ref: '#/components/parameters/schema_id'
@@ -766,28 +648,87 @@ paths:
           $ref: '#/components/responses/Error500'
       description: 删除 Schema。当前实现不检查是否被配置引用，也不清空配置的 schema_id；仍引用已删除 Schema 的配置在后续详情/列表查询时可能返回 500。删除前应先解除相关配置的绑定。
       operationId: deleteSchema
-  /health:
+  /client/{app_name}:
     get:
       tags:
-        - 系统
-      summary: 健康检查
+        - client
+      summary: 读取当前版本的全部配置
       security: []
-      description: 确认配置中心在线
+      parameters:
+        - $ref: '#/components/parameters/app_name'
       responses:
         '200':
-          description: 服务在线
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/configListResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+      description: 读取应用当前版本。私有地址、回环地址或链路本地单播地址可直接访问；其他来源仅在应用 allow_external=true 时允许访问，否则返回 403（外部来源访问不存在的应用也返回
+        403）。应用、当前版本或配置不存在时返回 404。
+      operationId: clientGetConfigs
+  /client/{app_name}/{config_name}:
+    get:
+      tags:
+        - client
+      summary: 读取当前版本的指定配置
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/app_name'
+        - $ref: '#/components/parameters/config_name'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/configResponse'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+      description: 读取应用当前版本。私有地址、回环地址或链路本地单播地址可直接访问；其他来源仅在应用 allow_external=true 时允许访问，否则返回 403（外部来源访问不存在的应用也返回
+        403）。应用、当前版本或配置不存在时返回 404。
+      operationId: clientGetConfig
+  /client/{app_name}/{config_name}/raw:
+    get:
+      tags:
+        - client
+      summary: 读取当前版本配置的原始内容
+      security: []
+      description: |-
+        读取应用当前版本。私有地址、回环地址或链路本地单播地址可直接访问；其他来源仅在应用 allow_external=true 时允许访问，否则返回 403（外部来源访问不存在的应用也返回 403）。应用、当前版本或配置不存在时返回 404。
+
+        仅返回配置原始字符串，Content-Type 为 text/plain; charset=UTF-8，不包裹 JSON；即使配置类型为 json/yaml/toml 也不会解析或转换。
+      parameters:
+        - $ref: '#/components/parameters/app_name'
+        - $ref: '#/components/parameters/config_name'
+      responses:
+        '200':
+          description: 配置原文
           content:
             text/plain:
               schema:
                 type: string
-                const: ok
-              example: ok
-      operationId: health
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+      operationId: clientGetConfigRaw
   /client/{app_name}/restart:
     post:
       tags:
-        - 客户端
-      summary: 从内网重启应用
+        - client
+      summary: 按应用名重启应用（仅内网）
       description: 仅允许服务判定为内网的来源 IP；即使 allow_external=true，外部来源仍返回 403。按应用名重启对应 Kubernetes Deployment，不要求设置当前版本；需配置
         k8s_namespace 和 k8s_deployment。
       security: []
@@ -809,6 +750,56 @@ paths:
         '500':
           $ref: '#/components/responses/Error500'
       operationId: clientRestartApplication
+  /login:
+    post:
+      tags:
+        - auth
+      summary: 使用 OIDC 授权码换取 JWT
+      security: []
+      description: 使用非空 OIDC authorization code 换取 JWT。按来源 IP 限流，速率 1 次/秒、突发容量 5。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              code: oidc-authorization-code
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '429':
+          description: 登录频率超限；message 为 rate limit exceeded。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MiddlewareError'
+      operationId: login
+  /health:
+    get:
+      tags:
+        - health
+      summary: 健康检查
+      security: []
+      description: 确认配置中心在线
+      responses:
+        '200':
+          description: 服务在线
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: ok
+              example: ok
+      operationId: health
 components:
   schemas:
     application:
