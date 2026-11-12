@@ -6,7 +6,7 @@ import (
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// NewHandler exposes the admin tools; the router supplies administrator authentication.
+// NewHandler exposes the admin tools; the router supplies MCP API key authentication.
 func NewHandler() http.Handler {
 	server := mcpsdk.NewServer(&mcpsdk.Implementation{
 		Name: "config-center-next-admin", Version: "1.0.0",

@@ -5,6 +5,10 @@ import (
 	"github.com/BingyanStudio/config-center-next/internal/utils"
 )
 
+type CreateMCPAPIKeyInput struct {
+	Name string `validate:"required,max=256"`
+}
+
 type CreateApplicationInput struct {
 	Name               string `validate:"required,max=63"`
 	DefaultVersionName string `validate:"required,max=63"`

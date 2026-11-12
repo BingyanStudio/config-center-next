@@ -12,6 +12,11 @@ import (
 
 var oidcClient oidc.Client
 
+type Claims struct {
+	jwt.RegisteredClaims
+	Nick string `json:"nick,omitempty"`
+}
+
 func init() {
 	oidcClient = oidc.NewClient(&oidc.Config{
 		ClientID:     config.C.OidcID,
@@ -30,9 +35,12 @@ func GetToken(code string) (*string, error) {
 		return nil, fmt.Errorf("unexpected audience: %s", tokens.IDTokenClaims.Audience)
 	}
 
-	claims := jwt.RegisteredClaims{
+	claims := Claims{
 		Subject:   tokens.IDTokenClaims.Subject,
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+	}
+	if tokens.IDTokenClaims.UserinfoClaims != nil {
+		claims.Nick = tokens.IDTokenClaims.Nickname
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	res, err := token.SignedString(config.C.JwtSecret)

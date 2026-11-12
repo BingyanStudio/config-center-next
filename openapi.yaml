@@ -5,11 +5,92 @@ info:
   description: |-
     配置中心 HTTP API，监听 8080；不含 gRPC。
 
-    - 认证：admin 使用 /login 签发的 JWT；client 按来源 IP 限制访问。X-Real-IP 须由可信代理设置。
-    - 响应：通常为 {code, message, data}，code 等于 HTTP 状态码；成功 message=ok，失败 data=null，无错误详情时 message 为空。原始配置、健康检查及中间件错误除外。增删改成功均返回 200、data=null。
-    - 列表：data 为数组，无分页元数据；limit 默认不限。order 以逗号分隔，- 表示降序，多字段优先级不保证；非法字段返回 400。
+    - 认证：admin 和 user 使用 /login 签发的 JWT；user 另要求非空 sub。MCP 只接受独立 API key（协议说明见 README）；client 按来源 IP 限制访问。X-Real-IP 须由可信代理设置。
+    - 响应：通常为 {code, message, data}，code 等于 HTTP 状态码；成功 message=ok，失败 data=null，无错误详情时 message 为空。原始配置、健康检查及中间件错误除外。业务资源增删改成功返回 200、data=null；API key 创建返回 metadata 和一次性完整 key。
+    - 列表：data 为数组，无分页元数据；业务资源 limit 默认不限，order 以逗号分隔，- 表示降序，多字段优先级不保证，非法字段返回 400。API key 列表固定按 id 降序，无筛选/分页参数。
     - 更新：PUT 为部分更新，省略字段不变；空对象仍校验并更新时间戳。字符串/布尔字段的 null 分别为空字符串/false，仍须校验；schema_id=null 解绑。
 paths:
+  /user/api-keys:
+    get:
+      x-apifox-folder: user/api-keys
+      summary: 列出本人的 MCP API key
+      description: 以登录 JWT 的非空 sub 隔离所有权，按 id 降序返回仍存在的记录。空列表为 []，不返回完整 key、key 片段或摘要；不依赖 ENABLE_MCP。
+      operationId: getMCPAPIKeys
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MCPAPIKeyListResponse'
+        '401':
+          $ref: '#/components/responses/UserUnauthorized'
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      x-apifox-folder: user/api-keys
+      summary: 创建本人的永久 MCP API key
+      description: 所有者取自登录 JWT 的 sub，不接受客户端指定 ID 或所有者。保持全部现有 MCP 工具权限，不设过期时间；完整 key 只在本次创建响应返回，请立即保存。无后续查看完整 key 的接口。
+      operationId: createMCPAPIKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MCPAPIKeyCreateRequest'
+            example:
+              name: 开发工具
+      responses:
+        '200':
+          description: 创建成功，仅此响应包含完整 key
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MCPAPIKeyCreateResponse'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/UserUnauthorized'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /user/api-keys/{key_id}:
+    delete:
+      x-apifox-folder: user/api-keys
+      summary: 物理删除本人的 MCP API key
+      description: 仅按路径中的数据库 ID 和登录 JWT 的 sub 删除，不接受 query 或请求体覆盖 ID。成功不返回被删记录，不保留删除历史；不存在、非本人或重复删除统一 404。删除提交后，该 key 的新 MCP 请求立即返回 401；已执行中的工具不受影响。
+      operationId: deleteMCPAPIKey
+      parameters:
+        - name: key_id
+          in: path
+          required: true
+          description: 数据库自增 ID，不是名称或完整 key。
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: 删除成功，data 为 null
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyResponse'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/UserUnauthorized'
+        '404':
+          description: 不存在、非本人或重复删除；message 为 API key not found。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
   /admin/applications:
     get:
       x-apifox-folder: admin/applications
@@ -721,7 +802,7 @@ paths:
       x-apifox-folder: auth
       summary: 使用 OIDC 授权码换取 JWT
       security: []
-      description: 使用非空 OIDC authorization code 换取 JWT。按来源 IP 限流，速率 1 次/秒、突发容量 5。
+      description: 使用非空 OIDC authorization code 换取 HS256 JWT，包含 sub、24 小时 exp 和可选 nick；缺少昵称仍可登录。不包含 picture 等其他资料，不增加 JWT 校验规则。JWT 用于 /admin 和 /user，不能用于 /mcp。按来源 IP 限流，速率 1 次/秒、突发容量 5。
       requestBody:
         required: true
         content:
@@ -1196,7 +1277,78 @@ components:
           const: ok
         data:
           type: string
-          description: HS256 JWT，有效期 24 小时。
+          description: HS256 JWT，有效期 24 小时；仅包含 sub、exp 和可选 nick，无昵称时省略 nick。用于 /admin 和 /user，不用于 /mcp。
+    MCPAPIKey:
+      type: object
+      required:
+        - id
+        - name
+        - created_at
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: 数据库自增 ID，用于定位和删除；同名 key 仍有不同 ID。
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+        created_at:
+          type: string
+          format: date-time
+    MCPAPIKeyCreateRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: 去除首尾空白后为 1–256 个 Unicode 字符，允许同名。
+    MCPAPIKeyListResponse:
+      type: object
+      required:
+        - code
+        - message
+        - data
+      properties:
+        code:
+          type: integer
+          const: 200
+        message:
+          type: string
+          const: ok
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MCPAPIKey'
+    MCPAPIKeyCreateResponse:
+      type: object
+      required:
+        - code
+        - message
+        - data
+      properties:
+        code:
+          type: integer
+          const: 200
+        message:
+          type: string
+          const: ok
+        data:
+          allOf:
+            - $ref: '#/components/schemas/MCPAPIKey'
+            - type: object
+              required:
+                - key
+              properties:
+                key:
+                  type: string
+                  pattern: '^sk-[A-Za-z0-9_-]{64}$'
+                  minLength: 67
+                  maxLength: 67
+                  description: 永久有效的完整凭证，仅创建时返回一次。只可通过单个 Authorization Bearer 请求头访问 /mcp，不可调用 /admin 或 /user。
     ApplicationCreateRequest:
       type: object
       properties:
@@ -1538,11 +1690,19 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/MiddlewareError'
+    UserUnauthorized:
+      description: 登录 JWT 缺失、无效或过期时返回中间件错误；有效 JWT 的 sub 为空时返回 code=401、message=invalid user token、data=null。API key 不能用于此接口。
+      content:
+        application/json:
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/MiddlewareError'
+              - $ref: '#/components/schemas/Error401'
   securitySchemes:
     panel:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: /login 返回的 HS256 JWT，有效期 24 小时。
+      description: /login 返回的 HS256 JWT，有效期 24 小时，包含 sub、exp 和可选 nick。/user 要求 sub 非空；不能用 MCP API key 代替，也不能用此 JWT 访问 /mcp。
 security:
   - panel: []

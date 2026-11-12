@@ -10,7 +10,7 @@ import (
 
 func InitRouter(e *echo.Echo) {
 	if config.C.EnableMCP {
-		e.Any("/mcp", echo.WrapHandler(mcpserver.NewHandler()), middleware.AdminAuth())
+		e.Any("/mcp", echo.WrapHandler(mcpserver.NewHandler()), middleware.MCPAuth())
 	}
 
 	clientGroup := e.Group("/client", middleware.AccessControl())
@@ -20,6 +20,11 @@ func InitRouter(e *echo.Echo) {
 	clientGroup.GET("/:app_name/:config_name/raw", controller.ClientGetConfigRaw)
 
 	e.POST("/login", controller.Login, middleware.LoginRateLimiter())
+
+	userGroup := e.Group("/user", middleware.AdminAuth())
+	userGroup.GET("/api-keys", controller.GetMCPAPIKeys)
+	userGroup.POST("/api-keys", controller.CreateMCPAPIKey)
+	userGroup.DELETE("/api-keys/:key_id", controller.DeleteMCPAPIKey)
 
 	adminGroup := e.Group("/admin", middleware.AdminAuth())
 
