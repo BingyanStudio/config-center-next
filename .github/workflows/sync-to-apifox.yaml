@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - openapi.yaml
+      - .github/workflows/sync-to-apifox.yaml
   workflow_dispatch:
 
 jobs:
@@ -41,7 +42,7 @@ jobs:
               endpointOverwriteBehavior: "OVERWRITE_EXISTING",
               schemaOverwriteBehavior: "OVERWRITE_EXISTING",
               updateFolderOfChangedEndpoint: true,
-              deleteUnmatchedResources: false,
+              deleteUnmatchedResources: true,
               prependBasePath: false
             }
           }' > "$RUNNER_TEMP/apifox-request.json"

@@ -9,20 +9,10 @@ info:
     - 响应：通常为 {code, message, data}，code 等于 HTTP 状态码；成功 message=ok，失败 data=null，无错误详情时 message 为空。原始配置、健康检查及中间件错误除外。增删改成功均返回 200、data=null。
     - 列表：data 为数组，无分页元数据；limit 默认不限。order 以逗号分隔，- 表示降序，多字段优先级不保证；非法字段返回 400。
     - 更新：PUT 为部分更新，省略字段不变；空对象仍校验并更新时间戳。字符串/布尔字段的 null 分别为空字符串/false，仍须校验；schema_id=null 解绑。
-tags:
-  - name: admin
-    description: 应用、版本、配置及 JSON Schema 管理，以及应用重启；均需 JWT 认证。
-  - name: client
-    description: 读取应用当前版本配置，不使用 JWT；访问受来源 IP 和应用 allow_external 控制。应用重启始终仅允许内网来源，即使 allow_external=true 也不允许外部来源。
-  - name: auth
-    description: 使用 OIDC authorization code 登录并换取 JWT。
-  - name: health
-    description: 检查配置中心是否在线，无需认证。
 paths:
   /admin/applications:
     get:
-      tags:
-        - admin
+      x-apifox-folder: admin/applications
       summary: 列出应用
       parameters:
         - $ref: '#/components/parameters/name'
@@ -55,8 +45,7 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: getApplications
     post:
-      tags:
-        - admin
+      x-apifox-folder: admin/applications
       summary: 创建应用
       requestBody:
         required: true
@@ -89,8 +78,7 @@ paths:
       operationId: createApplication
   /admin/applications/{app_id}:
     get:
-      tags:
-        - admin
+      x-apifox-folder: admin/applications
       summary: 获取应用详情
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -111,8 +99,7 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: getApplication
     put:
-      tags:
-        - admin
+      x-apifox-folder: admin/applications
       summary: 修改应用
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -145,8 +132,7 @@ paths:
       description: 部分更新。current_version_id 必须属于此应用，不能用 null 解绑。应用名全局唯一；改名或切换版本会异步通知客户端。
       operationId: updateApplication
     delete:
-      tags:
-        - admin
+      x-apifox-folder: admin/applications
       summary: 删除应用
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -169,8 +155,7 @@ paths:
       operationId: deleteApplication
   /admin/applications/{app_id}/restart:
     post:
-      tags:
-        - admin
+      x-apifox-folder: admin/applications
       summary: 按应用 ID 重启应用
       description: 重启应用关联的 Kubernetes Deployment；k8s_namespace 或 k8s_deployment 为空返回 400，Kubernetes 调用失败返回
         500。无需请求体。
@@ -194,8 +179,7 @@ paths:
       operationId: restartApplication
   /admin/applications/{app_id}/versions:
     get:
-      tags:
-        - admin
+      x-apifox-folder: admin/versions
       summary: 列出应用的版本
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -225,8 +209,7 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: getVersions
     post:
-      tags:
-        - admin
+      x-apifox-folder: admin/versions
       summary: 创建版本
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -260,8 +243,7 @@ paths:
       operationId: createVersion
   /admin/applications/{app_id}/versions/{version_id}:
     get:
-      tags:
-        - admin
+      x-apifox-folder: admin/versions
       summary: 获取版本详情
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -283,8 +265,7 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: getVersion
     put:
-      tags:
-        - admin
+      x-apifox-folder: admin/versions
       summary: 修改版本
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -316,8 +297,7 @@ paths:
           $ref: '#/components/responses/Error409'
       operationId: updateVersion
     delete:
-      tags:
-        - admin
+      x-apifox-folder: admin/versions
       summary: 删除版本
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -341,8 +321,7 @@ paths:
       operationId: deleteVersion
   /admin/applications/{app_id}/versions/{version_id}/configs:
     get:
-      tags:
-        - admin
+      x-apifox-folder: admin/configs
       summary: 列出指定版本的配置
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -378,8 +357,7 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: getConfigs
     post:
-      tags:
-        - admin
+      x-apifox-folder: admin/configs
       summary: 创建配置
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -417,8 +395,7 @@ paths:
       operationId: createConfig
   /admin/applications/{app_id}/versions/{version_id}/configs/{config_id}:
     get:
-      tags:
-        - admin
+      x-apifox-folder: admin/configs
       summary: 获取指定版本的配置详情
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -441,8 +418,7 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: getConfig
     put:
-      tags:
-        - admin
+      x-apifox-folder: admin/configs
       summary: 修改配置
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -477,8 +453,7 @@ paths:
       description: 部分更新。省略 schema_id 保留原绑定且仍执行校验；schema_id=null 解绑并跳过 Schema 校验。校验使用更新后生效的类型和值。名称在版本内唯一；修改当前版本配置会异步通知客户端。
       operationId: updateConfig
     delete:
-      tags:
-        - admin
+      x-apifox-folder: admin/configs
       summary: 删除配置
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -502,8 +477,7 @@ paths:
       operationId: deleteConfig
   /admin/applications/{app_id}/schemas:
     get:
-      tags:
-        - admin
+      x-apifox-folder: admin/schemas
       summary: 列出应用的 Schema
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -533,8 +507,7 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: getSchemas
     post:
-      tags:
-        - admin
+      x-apifox-folder: admin/schemas
       summary: 创建 Schema
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -568,8 +541,7 @@ paths:
       operationId: createSchema
   /admin/applications/{app_id}/schemas/{schema_id}:
     get:
-      tags:
-        - admin
+      x-apifox-folder: admin/schemas
       summary: 获取 Schema 详情
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -591,8 +563,7 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: getSchema
     put:
-      tags:
-        - admin
+      x-apifox-folder: admin/schemas
       summary: 修改 Schema
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -625,8 +596,7 @@ paths:
       description: 部分更新。修改 value 只检查新 Schema 的合法性，不重新校验已关联的配置。名称在应用内唯一；成功 data=null。
       operationId: updateSchema
     delete:
-      tags:
-        - admin
+      x-apifox-folder: admin/schemas
       summary: 删除 Schema
       parameters:
         - $ref: '#/components/parameters/app_id'
@@ -650,8 +620,7 @@ paths:
       operationId: deleteSchema
   /client/{app_name}:
     get:
-      tags:
-        - client
+      x-apifox-folder: client
       summary: 读取当前版本的全部配置
       security: []
       parameters:
@@ -674,8 +643,7 @@ paths:
       operationId: clientGetConfigs
   /client/{app_name}/{config_name}:
     get:
-      tags:
-        - client
+      x-apifox-folder: client
       summary: 读取当前版本的指定配置
       security: []
       parameters:
@@ -699,8 +667,7 @@ paths:
       operationId: clientGetConfig
   /client/{app_name}/{config_name}/raw:
     get:
-      tags:
-        - client
+      x-apifox-folder: client
       summary: 读取当前版本配置的原始内容
       security: []
       description: |-
@@ -726,8 +693,7 @@ paths:
       operationId: clientGetConfigRaw
   /client/{app_name}/restart:
     post:
-      tags:
-        - client
+      x-apifox-folder: client
       summary: 按应用名重启应用（仅内网）
       description: 仅允许服务判定为内网的来源 IP；即使 allow_external=true，外部来源仍返回 403。按应用名重启对应 Kubernetes Deployment，不要求设置当前版本；需配置
         k8s_namespace 和 k8s_deployment。
@@ -752,8 +718,7 @@ paths:
       operationId: clientRestartApplication
   /login:
     post:
-      tags:
-        - auth
+      x-apifox-folder: auth
       summary: 使用 OIDC 授权码换取 JWT
       security: []
       description: 使用非空 OIDC authorization code 换取 JWT。按来源 IP 限流，速率 1 次/秒、突发容量 5。
@@ -785,8 +750,7 @@ paths:
       operationId: login
   /health:
     get:
-      tags:
-        - health
+      x-apifox-folder: health
       summary: 健康检查
       security: []
       description: 确认配置中心在线
