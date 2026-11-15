@@ -809,8 +809,16 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/LoginRequest'
-            example:
-              code: oidc-authorization-code
+            examples:
+              codeOnly:
+                summary: 仅提交授权码
+                value:
+                  code: oidc-authorization-code
+              withPKCE:
+                summary: 提交本次授权的原始 PKCE verifier
+                value:
+                  code: oidc-authorization-code
+                  code_verifier: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
       responses:
         '200':
           description: 成功
@@ -1260,6 +1268,10 @@ components:
         code:
           type: string
           minLength: 1
+          description: 前端回调收到的 OIDC authorization code。
+        code_verifier:
+          type: string
+          description: PKCE verifier
       required:
         - code
     LoginResponse:
