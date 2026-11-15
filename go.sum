@@ -1,5 +1,3 @@
-github.com/BingyanStudio/oidc-cli v0.2.0 h1:SX+qE+izlBX/dmx0hxWcd9gePJzj0TIdxBcnXOz4qqE=
-github.com/BingyanStudio/oidc-cli v0.2.0/go.mod h1:3a1B6u0baF/0cP1xsiW/hOkw+4EWuNp2w+j8D4Mni5k=
 github.com/coreos/go-oidc/v3 v3.21.0 h1:wZo4Q9Pum8dYEj0eMUPrqR+kvuGkeUplbLpNCkBqoWM=
 github.com/coreos/go-oidc/v3 v3.21.0/go.mod h1:DYCf24+ncYi+XkIH97GY1+dqoRlbaSI26KVTCI9SrY4=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=

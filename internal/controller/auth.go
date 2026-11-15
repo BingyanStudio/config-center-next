@@ -12,7 +12,7 @@ func Login(c *echo.Context) error {
 		return param.Error(c, 400, "", nil)
 	}
 
-	token, err := service.Login(req.Code)
+	token, err := service.Login(c.Request().Context(), req.Code, req.CodeVerifier)
 	if err != nil {
 		return param.ServiceError(c, err)
 	}

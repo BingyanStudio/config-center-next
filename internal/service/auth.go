@@ -6,20 +6,20 @@ import (
 	"fmt"
 
 	"github.com/BingyanStudio/config-center-next/internal/model"
-	"github.com/BingyanStudio/config-center-next/internal/utils/auth"
+	"github.com/BingyanStudio/config-center-next/internal/utils/oidc"
 	"gorm.io/gorm"
 )
 
-func Login(code string) (*string, error) {
+func Login(ctx context.Context, code, codeVerifier string) (string, error) {
 	in := struct {
 		Code string `validate:"required"`
 	}{Code: code}
 	if err := validateInput(in); err != nil {
-		return nil, err
+		return "", err
 	}
-	token, err := auth.GetToken(code)
+	token, err := oidc.GetToken(ctx, code, codeVerifier)
 	if err != nil {
-		return nil, &Error{Kind: KindUnauthenticated, Cause: err}
+		return "", &Error{Kind: KindUnauthenticated, Cause: err}
 	}
 	return token, nil
 }

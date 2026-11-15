@@ -9,6 +9,7 @@ import (
 
 type AppConfig struct {
 	DSN             string `validate:"required"`
+	OidcIssuer      string `validate:"required,url"`
 	OidcID          string `validate:"required"`
 	OidcSecret      string `validate:"required"`
 	OidcRedirectURL string `validate:"required"`
@@ -24,6 +25,7 @@ func init() {
 	_, enableMCP := os.LookupEnv("ENABLE_MCP")
 	C = AppConfig{
 		DSN:             os.Getenv("DSN"),
+		OidcIssuer:      os.Getenv("OIDC_ISSUER"),
 		OidcID:          os.Getenv("OIDC_ID"),
 		OidcSecret:      os.Getenv("OIDC_SECRET"),
 		OidcRedirectURL: os.Getenv("OIDC_REDIRECT_URL"),

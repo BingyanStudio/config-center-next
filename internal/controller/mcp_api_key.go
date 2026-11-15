@@ -3,7 +3,7 @@ package controller
 import (
 	"github.com/BingyanStudio/config-center-next/internal/controller/param"
 	"github.com/BingyanStudio/config-center-next/internal/service"
-	"github.com/BingyanStudio/config-center-next/internal/utils/auth"
+	"github.com/BingyanStudio/config-center-next/internal/utils/oidc"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/labstack/echo/v5"
 )
@@ -61,7 +61,7 @@ func currentUserSubject(c *echo.Context) (string, error) {
 	if !ok || token == nil || !token.Valid {
 		return "", &service.Error{Kind: service.KindUnauthenticated, Message: "invalid user token"}
 	}
-	claims, ok := token.Claims.(*auth.Claims)
+	claims, ok := token.Claims.(*oidc.Claims)
 	if !ok || claims == nil || claims.Subject == "" {
 		return "", &service.Error{Kind: service.KindUnauthenticated, Message: "invalid user token"}
 	}
