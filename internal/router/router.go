@@ -20,6 +20,7 @@ func InitRouter(e *echo.Echo) {
 	clientGroup.GET("/:app_name/:config_name/raw", controller.ClientGetConfigRaw)
 
 	e.POST("/login", controller.Login, middleware.LoginRateLimiter())
+	e.GET("/login/config", controller.GetOidcConfig)
 
 	userGroup := e.Group("/user", middleware.AdminAuth())
 	userGroup.GET("/api-keys", controller.GetMCPAPIKeys)

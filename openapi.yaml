@@ -837,6 +837,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/MiddlewareError'
       operationId: login
+  /login/config:
+    get:
+      x-apifox-folder: auth
+      summary: 获取 OIDC 登录配置
+      description: >-
+        登录前调用，只返回公开的客户端配置，不包含密钥。前端自行设置 scope（至少包含 openid），在收到授权码后调用 POST /login。
+      security: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OidcConfigResponse'
+              example:
+                code: 200
+                message: ok
+                data:
+                  authority: https://sso.example.com/oidc
+                  redirect_uri: https://config.example.com/oauth
+                  client_id: config-center
+      operationId: getOidcConfig
   /health:
     get:
       x-apifox-folder: health
@@ -1290,6 +1312,35 @@ components:
         data:
           type: string
           description: HS256 JWT，有效期 24 小时；仅包含 sub、exp 和可选 nick，无昵称时省略 nick。用于 /admin 和 /user，不用于 /mcp。
+    OidcConfigResponse:
+      type: object
+      required:
+        - code
+        - message
+        - data
+      properties:
+        code:
+          type: integer
+          const: 200
+        message:
+          type: string
+          const: ok
+        data:
+          type: object
+          required:
+            - authority
+            - redirect_uri
+            - client_id
+          properties:
+            authority:
+              type: string
+              description: OIDC issuer，用于 Discovery，不是授权端点地址。
+            redirect_uri:
+              type: string
+              description: 在 OIDC 提供方登记的回调地址，须与后端换码时使用的地址一致。
+            client_id:
+              type: string
+              description: OIDC 客户端 ID。
     MCPAPIKey:
       type: object
       required:
