@@ -2,10 +2,18 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { setAuthReturnPath } from "~/lib/auth/return-path"
 import { useAuthStore } from "~/store"
 
-const baseURL = import.meta.env.VITE_API_URL.replace(/\/$/, "")
+const apiBaseUrl = (
+  import.meta.env.VITE_API_URL?.trim() || "/api"
+).replace(/\/+$/, "")
+
+export async function checkHealth() {
+  const response = await fetch(`${apiBaseUrl}/health`)
+  if (!response.ok) throw new Error(`Health check failed: ${response.status}`)
+  return response.text()
+}
 
 export const api = axios.create({
-  baseURL,
+  baseURL: apiBaseUrl,
   headers: { "Content-Type": "application/json" },
 })
 

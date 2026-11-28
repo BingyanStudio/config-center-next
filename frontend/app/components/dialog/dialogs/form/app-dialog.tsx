@@ -15,7 +15,7 @@ import {
   FormDialogSubmitButton,
   ResponsiveFormRoot,
   ResponsiveFormTrigger,
-} from "~/components/dialog/layout/dialog-layout"
+} from "~/components/dialog/layout"
 import {
   Field,
   FieldDescription,

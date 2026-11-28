@@ -17,7 +17,7 @@
 | 路由 | 说明 |
 |------|------|
 | `/` | 首页 |
-| `/login` | 登录页 |
+| `/login` | 旧登录入口，跳转至 `/oauth` |
 | `/oauth` | OIDC 回调处理 |
 | `/session` | 旧会话页面地址，跳转至首页 |
 | `/keys` | MCP 地址与个人 API Key 管理 |
@@ -56,13 +56,15 @@ pnpm dev
 
 默认在 http://localhost:5173 启动，API 代理默认指向 http://localhost:8080。
 
+如需直连自行启动的后端，在 `.env.development.local` 中设置 `DEV_API_ORIGIN=http://localhost:8080`；此模式会去掉 `/api` 前缀，`/mcp` 则原样转发。若从本地页面完成 OIDC 登录，后端返回的回调地址须是 `http://localhost:5173/oauth`，且已在身份服务注册；代理不会改写回调地址。
+
 ### 构建生产版本
 
 ```bash
 pnpm build
 ```
 
-产物位于 `build/client`，可由 Nginx 等静态服务器托管，并将页面路由回退到 `index.html`。
+产物位于 `build/client`，可由 Nginx 等静态服务器托管，并将页面路由回退到 `index.html`。Monaco 编辑器和所需的 worker 随构建产物一起交付，不需要在运行时访问公共 CDN。
 
 ### 代码格式化
 
@@ -78,27 +80,27 @@ pnpm typecheck
 
 ## 环境变量配置
 
-创建 `.env.development` 或 `.env.production` 文件：
+可参考 `.env.example` 创建本地配置文件；使用默认地址时不需要设置环境变量。
 
 | 变量名 | 说明 | 示例 |
 |--------|------|------|
-| `VITE_API_URL` | 后端 API 地址前缀 | `/api` |
+| `VITE_API_URL` | 浏览器访问的 API 基础地址，构建时注入；默认 `/api`，健康检查也使用此地址 | `/api` |
+| `DEV_API_ORIGIN` | 可选，仅用于覆盖 Vite 开发代理的目标；填写直连后端的源地址，不带 API 路径 | `http://localhost:8080` |
 
 OIDC 的 authority、Client ID 和回调地址在运行时从后端 `GET /login/config` 获取，无需在前端构建时配置。后端配置的回调地址需与当前前端环境匹配。
 
-### 开发环境示例 `.env.development`
+如果改用独立 API 域名，后端需要允许前端来源发起跨域请求；MCP 地址仍是前端同源的 `/mcp`。`VITE_` 变量会暴露给浏览器，不要放入密钥或令牌。
 
-```env
-VITE_API_URL=/api
+## 自托管
+
+从前端目录运行 `docker build -t config-center-web .`。前端容器应与后端处于同一 Docker 网络；例如：
+
+```bash
+docker run --rm --network config-center -p 8081:80 \
+  -e BACKEND_HOST=backend:8080 config-center-web
 ```
 
-### 生产环境示例 `.env.production`
-
-```env
-VITE_API_URL=https://config-api.example.com
-```
-
-> `VITE_` 环境变量会暴露给浏览器，勿用于保存生产密钥。本地 `.env.development` 不应提交。
+将 `config-center` 和 `backend:8080` 替换为实际网络和后端的 `主机:端口`（不带协议或路径）。镜像通过 HTTP 连接后端，浏览器走同源 `/api` 和 `/mcp`。默认不信任外部提供的 `X-Real-IP`；若另接可信入口代理，应按实际网络限制可信来源。将 OIDC 回调配置为用户实际访问的前端地址加 `/oauth`。
 
 ## 前端品牌配置
 

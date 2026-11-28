@@ -3,7 +3,7 @@
 import {
   PreviewDialogLayout,
   PreviewDialogQueryBody,
-} from "~/components/dialog/layout/dialog-layout"
+} from "~/components/dialog/layout"
 import { CodeEditor } from "~/components/ui/code-editor"
 import { useClientConfigRawQuery } from "~/hooks/use-client-configs"
 

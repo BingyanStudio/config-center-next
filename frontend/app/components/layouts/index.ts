@@ -8,7 +8,7 @@ import {
   PageBar,
   TableFrame,
   PageTableCard,
-} from "./app/app-sub-page";
+} from "./app-page";
 
 export {
   Topbar,

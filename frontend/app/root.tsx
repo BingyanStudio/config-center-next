@@ -17,7 +17,7 @@ import "./app.css"
 import "skullet/styles.css"
 import { AppSidebar, Topbar } from "./components/layouts"
 import { Toaster } from "~/components/ui/sonner"
-import checkHealth from "~/lib/api/health"
+import { checkHealth } from "~/lib/api/client"
 import { formatApiErrorMessage } from "~/lib/errors/api"
 import { queryClient } from "~/lib/query-client"
 import {
@@ -25,7 +25,6 @@ import {
   useAuthStore,
   useSidebarStore,
 } from "./store"
-import { DRAWER_MOUNT_ID } from "~/constants/drawer"
 import { cn } from "~/lib/utils"
 import { useMainScrollRestoration } from "~/hooks/use-main-scroll-restoration"
 import { branding, layout } from "@config"
@@ -136,7 +135,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           >
             <Topbar />
             <div
-              id={DRAWER_MOUNT_ID}
+              id="app-drawer-mount"
               className="relative isolate z-0 flex h-[calc(100dvh-var(--topbar-height))] overflow-hidden"
             >
               <div

@@ -3,6 +3,5 @@ build
 node_modules
 .git
 .env
-.env.development
-.env.production
+.env.*
 README.md

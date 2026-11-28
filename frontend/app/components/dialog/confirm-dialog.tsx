@@ -6,7 +6,7 @@ import { Rocket } from "lucide-react"
 import {
   FORM_DIALOG_DESKTOP_MEDIA,
   useVaulDrawerRootProps,
-} from "~/components/dialog/layout/dialog-layout"
+} from "./layout"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -28,7 +28,7 @@ import {
   DrawerTitle,
 } from "~/components/ui/drawer"
 import { Spinner } from "~/components/ui/spinner"
-import { useLockedMediaQuery } from "~/hooks/use-locked-media-query"
+import { useLockedMediaQuery } from "~/hooks/use-media-query"
 import { cn } from "~/lib/utils"
 
 export interface ConfirmDialogProps {

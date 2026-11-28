@@ -3,9 +3,9 @@
 import {
   PreviewDialogLayout,
   PreviewDialogQueryBody,
-} from "~/components/dialog/layout/dialog-layout"
+} from "~/components/dialog/layout"
 import { useClientConfigQuery } from "~/hooks/use-client-configs"
-import { formatConfigCell } from "~/lib/format/format-config-cell"
+import { formatConfigCell } from "~/lib/format/text"
 
 export interface ClientConfigDetailDialogProps {
   appName: string

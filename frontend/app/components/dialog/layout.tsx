@@ -31,8 +31,7 @@ import {
   DrawerTrigger,
 } from "~/components/ui/drawer"
 import { Spinner } from "~/components/ui/spinner"
-import { useLockedMediaQuery } from "~/hooks/use-locked-media-query"
-import { useMediaQuery } from "~/hooks/use-media-query"
+import { useLockedMediaQuery, useMediaQuery } from "~/hooks/use-media-query"
 import { cn } from "~/lib/utils"
 import { formatApiErrorMessage } from "~/lib/errors/api"
 

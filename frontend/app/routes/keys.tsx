@@ -3,7 +3,7 @@ import { type MetaFunction } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-import { ConfirmDialog } from "~/components/dialog/dialogs/confirm/confirm-dialog"
+import { ConfirmDialog } from "~/components/dialog/confirm-dialog"
 import { CreateApiKeyDialog } from "~/components/dialog/dialogs/form/create-api-key-dialog"
 import { TableFrame } from "~/components/layouts"
 import { Button } from "~/components/ui/button"

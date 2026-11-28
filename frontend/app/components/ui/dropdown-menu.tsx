@@ -2,7 +2,7 @@ import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 
 import { cn } from "~/lib/utils"
-import { pressFeedback } from "~/components/ui/press-feedback"
+import { pressFeedback } from "./styles"
 import { ChevronRight, Check } from "lucide-react"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {

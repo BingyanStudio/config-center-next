@@ -14,9 +14,9 @@ import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
 import { ApplicationDetailKvTable } from "~/components/app"
-import { ConfigItemsDataTable } from "~/components/config/config-items-data-table"
+import { ConfigItemsDataTable } from "~/components/app/config-table"
 import { ConfigItemDialog } from "~/components/dialog/dialogs/form/config-item-dialog"
-import { ConfirmDialog } from "~/components/dialog/dialogs/confirm/confirm-dialog"
+import { ConfirmDialog } from "~/components/dialog/confirm-dialog"
 import {
   KvColumns,
   KvCell,

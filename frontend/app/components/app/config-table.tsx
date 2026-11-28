@@ -7,7 +7,7 @@ import { Button } from "~/components/ui/button"
 import { DropdownMenuItem } from "~/components/ui/dropdown-menu"
 import { TableRowActions } from "~/components/ui/table-row-actions"
 import { SchemaPreviewDialog } from "~/components/dialog/dialogs/readonly/schema-preview-dialog"
-import { formatConfigCell } from "~/lib/format/format-config-cell"
+import { formatConfigCell } from "~/lib/format/text"
 import { cn } from "~/lib/utils"
 import type { ApplicationConfig } from "~/types/config"
 

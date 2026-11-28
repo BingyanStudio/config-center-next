@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link, useNavigate, type MetaFunction } from "react-router"
+import { useNavigate, type MetaFunction } from "react-router"
 import { api } from "~/lib/api/client"
 import { formatApiErrorMessage } from "~/lib/errors/api"
 import { extractTokenFromLoginResponse } from "~/lib/auth/token"
@@ -12,8 +12,7 @@ import {
 import { queryClient } from "~/lib/query-client"
 import { openSidebarAfterLogin, useAuthStore } from "~/store"
 import { consumeOidcCallback, getUserManager } from "~/lib/auth/oidc"
-import { Button, buttonVariants } from "~/components/ui/button"
-import { cn } from "~/lib/utils"
+import { Button } from "~/components/ui/button"
 import { Spinner } from "~/components/ui/spinner"
 import { toast } from "sonner"
 import { pageTitle } from "@config"
@@ -162,12 +161,6 @@ export default function OauthPage() {
                 返回原页面
               </Button>
             ) : null}
-            <Link
-              to="/login"
-              className={cn(buttonVariants({ variant: "outline" }))}
-            >
-              密钥登录
-            </Link>
           </div>
         </div>
       ) : null}

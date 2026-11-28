@@ -8,7 +8,7 @@ import {
   FormDialogEditGate,
   FormDialogSubmitButton,
   ResponsiveFormRoot,
-} from "~/components/dialog/layout/dialog-layout"
+} from "~/components/dialog/layout"
 import {
   Field,
   FieldDescription,

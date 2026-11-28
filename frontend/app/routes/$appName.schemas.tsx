@@ -5,7 +5,7 @@ import { useParams, type MetaFunction } from "react-router"
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
-import { ConfirmDialog } from "~/components/dialog/dialogs/confirm/confirm-dialog"
+import { ConfirmDialog } from "~/components/dialog/confirm-dialog"
 import { SchemaItemDialog } from "~/components/dialog/dialogs/form/schema-item-dialog"
 import {
   PageRoot,
@@ -20,7 +20,7 @@ import { TableRowActions } from "~/components/ui/table-row-actions"
 import { useApplicationQuery } from "~/hooks/use-applications"
 import { useDeleteSchemaMutation, useSchemasQuery } from "~/hooks/use-schemas"
 import { formatApiErrorMessage } from "~/lib/errors/api"
-import { previewLongText } from "~/lib/format/preview-long-text"
+import { previewLongText } from "~/lib/format/text"
 import type { ApplicationSchema } from "~/types/schema"
 import dayjs from "dayjs"
 import { pageTitle } from "@config"

@@ -6,7 +6,7 @@ import { Ellipsis, EllipsisVertical, Eye, Power, Wrench } from "lucide-react"
 import { toast } from "sonner"
 
 import AppDialog from "~/components/dialog/dialogs/form/app-dialog"
-import { ConfirmDialog } from "~/components/dialog/dialogs/confirm/confirm-dialog"
+import { ConfirmDialog } from "~/components/dialog/confirm-dialog"
 import { VersionDialog } from "~/components/dialog/dialogs/form/version-dialog"
 import { Button } from "~/components/ui/button"
 import {

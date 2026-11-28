@@ -1,7 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import Editor from "@monaco-editor/react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import type { editor } from "monaco-editor"
 import { Minimize2, Maximize2, AlignLeft } from "lucide-react"
 import { createPortal } from "react-dom"
@@ -9,6 +8,8 @@ import { darkEditorTheme, lightEditorTheme, editorOptions } from "@config"
 
 import { Button } from "~/components/ui/button"
 import { cn } from "~/lib/utils"
+
+const Editor = lazy(() => import("./monaco.client"))
 
 type CodeEditorProps = {
   value: string
@@ -115,41 +116,54 @@ export function CodeEditor({
     </Button>
   )
 
-  const editorNode = (
-    <Editor
-      height={isFullscreen ? "calc(100dvh - 8rem)" : height}
-      language={language}
-      theme={editorTheme}
-      beforeMount={handleBeforeMount}
-      onMount={handleEditorMount}
-      value={value}
-      onChange={(next) => onChange(next ?? "")}
-      options={{
-        readOnly: disabled,
-        ...editorOptions,
-        scrollBeyondLastLine: false,
-        lineNumbersMinChars: 3,
-        padding: { top: 10, bottom: 10 },
-        overviewRulerLanes: 0,
-        folding: true,
-        foldingHighlight: true,
-        guides: {
-          indentation: true,
-        },
-        bracketPairColorization: {
-          enabled: true,
-        },
-        quickSuggestions: true,
-        suggestOnTriggerCharacters: true,
-        formatOnPaste: true,
-        formatOnType: true,
-        scrollbar: {
-          verticalScrollbarSize: 8,
-          horizontalScrollbarSize: 8,
-        },
-      }}
-      className="font-mono!"
+  const editorHeight = isFullscreen ? "calc(100dvh - 8rem)" : height
+  const loading = (
+    <div
+      style={{ height: editorHeight }}
+      role="status"
+      aria-label="正在加载编辑器"
     />
+  )
+  const editorNode = mounted ? (
+    <Suspense fallback={loading}>
+      <Editor
+        height={editorHeight}
+        loading={loading}
+        language={language}
+        theme={editorTheme}
+        beforeMount={handleBeforeMount}
+        onMount={handleEditorMount}
+        value={value}
+        onChange={(next) => onChange(next ?? "")}
+        options={{
+          readOnly: disabled,
+          ...editorOptions,
+          scrollBeyondLastLine: false,
+          lineNumbersMinChars: 3,
+          padding: { top: 10, bottom: 10 },
+          overviewRulerLanes: 0,
+          folding: true,
+          foldingHighlight: true,
+          guides: {
+            indentation: true,
+          },
+          bracketPairColorization: {
+            enabled: true,
+          },
+          quickSuggestions: true,
+          suggestOnTriggerCharacters: true,
+          formatOnPaste: true,
+          formatOnType: true,
+          scrollbar: {
+            verticalScrollbarSize: 8,
+            horizontalScrollbarSize: 8,
+          },
+        }}
+        className="font-mono!"
+      />
+    </Suspense>
+  ) : (
+    loading
   )
 
   return (
