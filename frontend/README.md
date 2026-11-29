@@ -4,7 +4,7 @@
 
 ## 技术栈
 
-- [React Router 8.5.1](https://reactrouter.com/)（SPA 模式）
+- [React Router 8.5.3](https://reactrouter.com/)（SPA 模式）
 - React 19.3.1 + TypeScript
 - Tailwind CSS v4 + Shadcn UI + Base UI
 - Zustand
