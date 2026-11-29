@@ -18,16 +18,17 @@ func InitRouter(e *echo.Echo) error {
 		e.Any("/mcp", echo.WrapHandler(mcpserver.NewHandler()), mymw.MCPAuth())
 	}
 
-	api := e.Group("/api")
-	api.GET("/health", func(c *echo.Context) error {
-		return c.String(http.StatusOK, "ok")
-	})
-
-	clientGroup := api.Group("/client", mymw.AccessControl())
+	clientGroup := e.Group("/client", mymw.AccessControl())
 	clientGroup.GET("/:app_name", controller.ClientGetConfigs)
 	clientGroup.POST("/:app_name/restart", controller.ClientRestartApplication)
 	clientGroup.GET("/:app_name/:config_name", controller.ClientGetConfig)
 	clientGroup.GET("/:app_name/:config_name/raw", controller.ClientGetConfigRaw)
+
+	api := e.Group("/api")
+
+	api.GET("/health", func(c *echo.Context) error {
+		return c.String(http.StatusOK, "ok")
+	})
 
 	api.POST("/login", controller.Login, mymw.LoginRateLimiter())
 	api.GET("/login/config", controller.GetOidcConfig)
@@ -79,7 +80,7 @@ func InitRouter(e *echo.Echo) error {
 				return true
 			}
 			prefix, _, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
-			return prefix == "api" || r.URL.Path == "/mcp"
+			return prefix == "api" || prefix == "client" || r.URL.Path == "/mcp"
 		},
 		Filesystem: webroot.FS(),
 		HTML5:      true,

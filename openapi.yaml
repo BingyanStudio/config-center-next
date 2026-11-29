@@ -3,7 +3,7 @@ info:
   title: Config Center Next HTTP API
   version: 1.0.0
   description: |-
-    配置中心 HTTP API，监听 8080；不含 gRPC。
+    配置中心 HTTP API，监听 8080；不含 gRPC。客户端接口使用根路径 /client/*，其余 REST 接口使用 /api 前缀。
 
     - 认证：admin 和 user 使用 /api/login 签发的 JWT；user 另要求非空 sub。MCP 只接受独立 API key（协议说明见 README）；client 按来源 IP 限制访问。X-Real-IP 须由可信代理设置。
     - 响应：通常为 {code, message, data}，code 等于 HTTP 状态码；成功 message=ok，失败 data=null，无错误详情时 message 为空。原始配置、健康检查及中间件错误除外。业务资源增删改成功返回 200、data=null；API key 创建返回 metadata 和一次性完整 key。
@@ -702,6 +702,8 @@ paths:
       description: 删除 Schema。当前实现不检查是否被配置引用，也不清空配置的 schema_id；仍引用已删除 Schema 的配置在后续详情/列表查询时可能返回 500。删除前应先解除相关配置的绑定。
       operationId: deleteSchema
   /client/{app_name}:
+    servers:
+      - url: /
     get:
       x-apifox-folder: client
       summary: 读取当前版本的全部配置
@@ -725,6 +727,8 @@ paths:
         403）。应用、当前版本或配置不存在时返回 404。
       operationId: clientGetConfigs
   /client/{app_name}/{config_name}:
+    servers:
+      - url: /
     get:
       x-apifox-folder: client
       summary: 读取当前版本的指定配置
@@ -749,6 +753,8 @@ paths:
         403）。应用、当前版本或配置不存在时返回 404。
       operationId: clientGetConfig
   /client/{app_name}/{config_name}/raw:
+    servers:
+      - url: /
     get:
       x-apifox-folder: client
       summary: 读取当前版本配置的原始内容
@@ -775,6 +781,8 @@ paths:
           $ref: '#/components/responses/Error500'
       operationId: clientGetConfigRaw
   /client/{app_name}/restart:
+    servers:
+      - url: /
     post:
       x-apifox-folder: client
       summary: 按应用名重启应用（仅内网）
