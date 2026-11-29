@@ -31,9 +31,9 @@
 写入本地存储或查询缓存。
 
 OIDC 登录使用授权码及 PKCE（S256）。回调时校验并一次性消费当前标签页中的
-登录状态，再将 `code` 和对应的 `code_verifier` 发给后端 `/login` 换取会话。
+登录状态，再将 `code` 和对应的 `code_verifier` 发给后端 `/api/login` 换取会话。
 
-MCP 客户端使用当前站点的 `/mcp` 地址。Vite 和 Nginx 都会将其转发至后端的 `/mcp`；`/api/mcp` 也兼容同一路由。后端需要启用 MCP。
+MCP 客户端使用当前站点的 `/mcp` 地址。开发时由 Vite 转发，生产时由 Go 直接处理。后端需要启用 MCP。
 
 ## 本地开发
 
@@ -54,9 +54,9 @@ pnpm install
 pnpm dev
 ```
 
-默认在 `http://localhost:5173` 启动。Vite 默认代理到 `http://localhost:8080`：例如 `/api/health` 转发到后端的 `/health`，`/mcp` 原样转发。
+默认在 `http://localhost:5173` 启动。Vite 将 `/api/*` 和 `/mcp` 原样转发到 `http://localhost:8080`。
 
-如需使用其他后端，在 `.env.development.local` 中设置 `DEV_API_ORIGIN`。如果目标网关统一使用 `/api` 前缀，可以设置 `DEV_API_ORIGIN=https://api.example.org/api`。
+如需使用其他后端，在 `.env.development.local` 中设置 `DEV_API_ORIGIN`，例如 `https://api.example.org`。
 
 若从本地页面完成 OIDC 登录，后端返回的回调地址须是 `http://localhost:5173/oauth`，且已在身份服务注册；代理不会改写回调地址。
 
@@ -87,22 +87,19 @@ pnpm typecheck
 | 变量名 | 说明 | 示例 |
 |--------|------|------|
 | `VITE_API_URL` | 浏览器访问的 API 基础地址，构建时注入；默认 `/api`，健康检查也使用此地址 | `/api` |
-| `DEV_API_ORIGIN` | 可选，Vite 开发代理的目标 URL，可带网关路径前缀 | `http://localhost:8080` |
+| `DEV_API_ORIGIN` | 可选，Vite 开发代理的后端源地址，不带 `/api` | `http://localhost:8080` |
 
-OIDC 的 authority、Client ID 和回调地址在运行时从后端 `GET /login/config` 获取，无需在前端构建时配置。后端配置的回调地址需与当前前端环境匹配。
+OIDC 的 authority、Client ID 和回调地址在运行时从后端 `GET /api/login/config` 获取，无需在前端构建时配置。后端配置的回调地址需与当前前端环境匹配。
 
 如果改用独立 API 域名，后端需要允许前端来源发起跨域请求；MCP 地址仍是前端同源的 `/mcp`。`VITE_` 变量会暴露给浏览器，不要放入密钥或令牌。
 
 ## 自托管
 
-从前端目录运行 `docker build -t config-center-web .`。前端容器应与后端处于同一 Docker 网络；例如：
+在仓库根目录执行 `docker build -t config-center-next .`。Go 在 `8080` 上直接从 `/web` 提供静态文件，前端页面回退到 `index.html`。REST API（含 `/api/health`）和 `/mcp` 不走回退，无需 Nginx。
 
-```bash
-docker run --rm --network config-center -p 8081:80 \
-  -e BACKEND_HOST=backend:8080 config-center-web
-```
+构建镜像时，Vite 会读取 `frontend/` 中与构建模式匹配的环境文件，例如 `.env` 和 `.env.production.local`；`.env.example` 不进入构建。前端环境文件只应包含可公开的配置。
 
-将 `config-center` 和 `backend:8080` 替换为实际网络和后端的 `主机:端口`（不带协议或路径）。镜像通过 HTTP 连接后端，浏览器走同源 `/api` 和 `/mcp`。默认不信任外部提供的 `X-Real-IP`；若另接可信入口代理，应按实际网络限制可信来源。将 OIDC 回调配置为用户实际访问的前端地址加 `/oauth`。
+运行镜像仍需现有后端配置和运行环境。将 `OIDC_REDIRECT_URL` 配置为用户实际访问地址加 `/oauth`，并在身份服务注册该回调。
 
 ## 前端品牌配置
 
@@ -111,13 +108,3 @@ docker run --rm --network config-center -p 8081:80 \
 `branding.primary` 分别控制浅色和深色模式的主色及文字色；默认主色从 `branding.color` 派生，换色后应检查两种模式的文字对比度。`branding.header` 可控制顶部 Logo 和名称的显示、Logo 尺寸及适配方式，适合横版或方形 Logo。代码编辑器的浅色和深色 Monaco 主题位于 `config/editor.ts`。
 
 `config/layout.ts` 可调整侧栏宽度和全局圆角；`config/editor.ts` 中的 `editorOptions` 可调整编辑器字体、字号、自动换行和小地图。保留现有默认值时界面表现不变。
-
-## 现有发布流程与合并迁移
-
-- Push 到 `main`：触发 Dev CI，使用 `Dockerfile.dev` 构建并部署开发环境。
-- Push 匹配 `v*.*.*` 的 tag：触发 Prod CI，使用 `Dockerfile.prod` 构建并部署生产环境。
-- 两个工作流均保留 `workflow_dispatch` 手动触发。
-
-现有组织发布流程及其 `Dockerfile.dev`、`Dockerfile.prod`、`nginx.conf`、`nginx.prod.conf` 暂保留。前端源码迁入合并仓根目录下的 `frontend/`，使用通用 `Dockerfile` 和 `nginx.conf.template`，不要带入这四个旧部署文件。`frontend/` 是源码目录，不是浏览器访问前缀。
-
-工作流和 Dependabot 统一放在合并仓根目录：前端构建上下文设为 `frontend/`，Dependabot 的 `npm` 更新目录设为 `/frontend`，`gomod` 仍使用 `/`，按前后端路径分别触发构建。内部发布交由有权限的工作流处理，不作为外部贡献者构建的前提。

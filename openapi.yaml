@@ -5,10 +5,12 @@ info:
   description: |-
     配置中心 HTTP API，监听 8080；不含 gRPC。
 
-    - 认证：admin 和 user 使用 /login 签发的 JWT；user 另要求非空 sub。MCP 只接受独立 API key（协议说明见 README）；client 按来源 IP 限制访问。X-Real-IP 须由可信代理设置。
+    - 认证：admin 和 user 使用 /api/login 签发的 JWT；user 另要求非空 sub。MCP 只接受独立 API key（协议说明见 README）；client 按来源 IP 限制访问。X-Real-IP 须由可信代理设置。
     - 响应：通常为 {code, message, data}，code 等于 HTTP 状态码；成功 message=ok，失败 data=null，无错误详情时 message 为空。原始配置、健康检查及中间件错误除外。业务资源增删改成功返回 200、data=null；API key 创建返回 metadata 和一次性完整 key。
     - 列表：data 为数组，无分页元数据；业务资源 limit 默认不限，order 以逗号分隔，- 表示降序，多字段优先级不保证，非法字段返回 400。API key 列表固定按 id 降序，无筛选/分页参数。
     - 更新：PUT 为部分更新，省略字段不变；空对象仍校验并更新时间戳。字符串/布尔字段的 null 分别为空字符串/false，仍须校验；schema_id=null 解绑。
+servers:
+  - url: /api
 paths:
   /user/api-keys:
     get:

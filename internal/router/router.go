@@ -1,33 +1,43 @@
 package router
 
 import (
+	"net/http"
+	"os"
+	"strings"
+
 	"github.com/BingyanStudio/config-center-next/internal/config"
 	"github.com/BingyanStudio/config-center-next/internal/controller"
 	"github.com/BingyanStudio/config-center-next/internal/mcpserver"
-	"github.com/BingyanStudio/config-center-next/internal/middleware"
+	mymw "github.com/BingyanStudio/config-center-next/internal/middleware"
 	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
-func InitRouter(e *echo.Echo) {
+func InitRouter(e *echo.Echo) error {
 	if config.C.EnableMCP {
-		e.Any("/mcp", echo.WrapHandler(mcpserver.NewHandler()), middleware.MCPAuth())
+		e.Any("/mcp", echo.WrapHandler(mcpserver.NewHandler()), mymw.MCPAuth())
 	}
 
-	clientGroup := e.Group("/client", middleware.AccessControl())
+	api := e.Group("/api")
+	api.GET("/health", func(c *echo.Context) error {
+		return c.String(http.StatusOK, "ok")
+	})
+
+	clientGroup := api.Group("/client", mymw.AccessControl())
 	clientGroup.GET("/:app_name", controller.ClientGetConfigs)
 	clientGroup.POST("/:app_name/restart", controller.ClientRestartApplication)
 	clientGroup.GET("/:app_name/:config_name", controller.ClientGetConfig)
 	clientGroup.GET("/:app_name/:config_name/raw", controller.ClientGetConfigRaw)
 
-	e.POST("/login", controller.Login, middleware.LoginRateLimiter())
-	e.GET("/login/config", controller.GetOidcConfig)
+	api.POST("/login", controller.Login, mymw.LoginRateLimiter())
+	api.GET("/login/config", controller.GetOidcConfig)
 
-	userGroup := e.Group("/user", middleware.AdminAuth())
+	userGroup := api.Group("/user", mymw.AdminAuth())
 	userGroup.GET("/api-keys", controller.GetMCPAPIKeys)
 	userGroup.POST("/api-keys", controller.CreateMCPAPIKey)
 	userGroup.DELETE("/api-keys/:key_id", controller.DeleteMCPAPIKey)
 
-	adminGroup := e.Group("/admin", middleware.AdminAuth())
+	adminGroup := api.Group("/admin", mymw.AdminAuth())
 
 	applicationGroup := adminGroup.Group("/applications")
 	applicationGroup.GET("", controller.GetApplications)
@@ -57,4 +67,23 @@ func InitRouter(e *echo.Echo) {
 	configGroup.GET("/:config_id", controller.GetConfig)
 	configGroup.PUT("/:config_id", controller.UpdateConfig)
 	configGroup.DELETE("/:config_id", controller.DeleteConfig)
+
+	webroot, err := os.OpenRoot("/web")
+	if err != nil {
+		return err
+	}
+	e.Use(middleware.StaticWithConfig(middleware.StaticConfig{
+		Skipper: func(c *echo.Context) bool {
+			r := c.Request()
+			if r.Method != http.MethodGet && r.Method != http.MethodHead {
+				return true
+			}
+			prefix, _, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
+			return prefix == "api" || r.URL.Path == "/mcp"
+		},
+		Filesystem: webroot.FS(),
+		HTML5:      true,
+	}))
+
+	return nil
 }

@@ -19,11 +19,9 @@ func main() {
 
 	e.IPExtractor = echo.ExtractIPFromRealIPHeader()
 
-	e.GET("/health", func(c *echo.Context) error {
-		return c.String(200, "ok")
-	})
-
-	router.InitRouter(e)
+	if err := router.InitRouter(e); err != nil {
+		logrus.Fatalf("failed to init http router: %v", err)
+	}
 
 	if err := rpcserver.InitRPCServer(); err != nil {
 		logrus.Fatalf("failed to init rpc server: %v", err)
