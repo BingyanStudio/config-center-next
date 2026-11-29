@@ -48,7 +48,7 @@ api.interceptors.response.use(
       if (typeof window !== "undefined") {
         const path =
           window.location.pathname.replace(/\/+$/, "") || "/"
-        if (path === "/oauth" || path === "/login") {
+        if (path === "/oauth") {
           return Promise.reject(error)
         }
         setAuthReturnPath(path + window.location.search)

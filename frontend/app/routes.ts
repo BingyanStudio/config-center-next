@@ -2,7 +2,6 @@ import { type RouteConfig, index, layout, route } from "@react-router/dev/routes
 
 export default [
   route("oauth", "routes/oauth.tsx"),
-  route("login", "routes/login.tsx"),
   layout("routes/_protected.tsx", [
     index("routes/home.tsx"),
     route("keys", "routes/keys.tsx"),

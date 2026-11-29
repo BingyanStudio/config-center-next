@@ -25,7 +25,6 @@ type ParsedPath =
 function parseProtectedPath(pathname: string): ParsedPath {
   const clean = pathname.replace(/\/+$/, "") || "/"
   if (clean === "/") return { kind: "home" }
-  if (clean === "/session") return { kind: "account", label: "会话状态" }
   if (clean === "/keys") return { kind: "account", label: "MCP 管理" }
 
   const parts = clean
@@ -51,7 +50,7 @@ export function TopbarBreadcrumb() {
     enabled: Boolean(appName),
   })
 
-  if (pathname.includes("/oauth") || pathname.includes("/login")) {
+  if (pathname.replace(/\/+$/, "") === "/oauth") {
     return null
   }
 

@@ -1,110 +1,48 @@
-# config-center-next-fe
+# Config Center Next 前端
 
-这是配置中心的新前端
-
-## 技术栈
-
-- [React Router 8.5.3](https://reactrouter.com/)（SPA 模式）
-- React 19.3.1 + TypeScript
-- Tailwind CSS v4 + Shadcn UI + Base UI
-- Zustand
-- TanStack Query v5 + TanStack Table v9
-- Vite 8.3.8 + pnpm 12
-- DM Sans + IBM Plex Mono
-
-## 页面路由结构
-
-| 路由 | 说明 |
-|------|------|
-| `/` | 首页 |
-| `/login` | 旧登录入口，跳转至 `/oauth` |
-| `/oauth` | OIDC 回调处理 |
-| `/session` | 旧会话页面地址，跳转至首页 |
-| `/keys` | MCP 地址与个人 API Key 管理 |
-| `/:appName` | 应用详情页 |
-| `/:appName/schemas` | Schema 配置管理 |
-| `/:appName/client` | Client 配置查看 |
-| `/:appName/:version` | 指定版本的配置管理 |
-
-登录后可通过侧栏账户菜单查看会话状态并重新认证。`/keys` 需要登录，API Key 支持查看列表、新增和删除；完整 key
-仅在新增成功的弹窗中显示一次，请立即保存，关闭后无法再次查看。前端不会将完整 key
-写入本地存储或查询缓存。
-
-OIDC 登录使用授权码及 PKCE（S256）。回调时校验并一次性消费当前标签页中的
-登录状态，再将 `code` 和对应的 `code_verifier` 发给后端 `/api/login` 换取会话。
-
-MCP 客户端使用当前站点的 `/mcp` 地址。开发时由 Vite 转发，生产时由 Go 直接处理。后端需要启用 MCP。
+前端使用 React Router（SPA Mode）、TypeScript 和 Vite。
 
 ## 本地开发
 
-### 环境要求
+使用 Node.js 24 及 [package.json](package.json) 中指定的 pnpm 版本。在 `frontend/` 下执行：
 
-- Node.js 22.22+（推荐 Node.js 24，与 Docker 构建环境一致）
-- pnpm 12（可通过 Corepack 启用）
-
-### 安装依赖
-
-```bash
-pnpm install
-```
-
-### 启动开发服务器
-
-```bash
+```sh
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-默认在 `http://localhost:5173` 启动。Vite 将 `/api/*` 和 `/mcp` 原样转发到 `http://localhost:8080`。
+开发服务器默认地址为 `http://localhost:5173`。Vite 将 `/api` 和 `/mcp` 请求原样转发到 `http://localhost:8080`；使用其他后端时，在 `.env.development.local` 中设置 `DEV_API_ORIGIN`。
 
-如需使用其他后端，在 `.env.development.local` 中设置 `DEV_API_ORIGIN`，例如 `https://api.example.org`。
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm typecheck` | 生成路由类型并执行 TypeScript 检查 |
+| `pnpm format` | 格式化 TypeScript 和 TSX 文件 |
+| `pnpm build` | 构建生产用 SPA，静态产物位于 `build/client/` |
 
-若从本地页面完成 OIDC 登录，后端返回的回调地址须是 `http://localhost:5173/oauth`，且已在身份服务注册；代理不会改写回调地址。
+## 配置
 
-### 构建生产版本
+默认无需创建环境文件。自定义配置可参考 [`.env.example`](.env.example)：
 
-```bash
-pnpm build
-```
+| 变量 | 默认值 | 用途 |
+| --- | --- | --- |
+| `VITE_API_URL` | `/api` | 浏览器访问的 API 基础地址，构建时注入。若使用独立域名，后端需允许来自前端的跨域请求。 |
+| `DEV_API_ORIGIN` | `http://localhost:8080` | 仅用于 Vite 开发代理，填写后端源地址，不带 `/api`。 |
 
-产物位于 `build/client`，可由 Nginx 等静态服务器托管，并将页面路由回退到 `index.html`。Monaco 编辑器和所需的 worker 随构建产物一起交付，不需要在运行时访问公共 CDN。
+`VITE_` 变量对浏览器可见，不要填入密钥或令牌。
 
-### 代码格式化
+- **OIDC**：`/oauth` 是登录入口和回调路径。前端通过 `GET /api/login/config` 获取公开配置，使用授权码流程和 PKCE（S256）。后端的 `OIDC_REDIRECT_URL` 必须与身份提供方注册的回调一致，并指向浏览器实际访问的地址（本地默认 `http://localhost:5173/oauth`）。
+- **MCP**：客户端连接前端同源的 `/mcp`，后端须启用 `ENABLE_MCP`。登录后在 `/keys` 创建或删除个人 API Key；完整密钥仅在创建时显示。
 
-```bash
-pnpm format
-```
+## 生产构建
 
-### 类型检查
+在仓库根目录运行 `docker build -t config-center-next .`。[Dockerfile](../Dockerfile) 将 `build/client/` 打包到 `/web/`，由 Go 在 `8080` 端口提供 SPA 和 API，无需独立的前端服务。生产环境如需覆盖 `VITE_API_URL`，请在构建镜像前配置（例如 `frontend/.env.production.local`），而不是在容器启动时设置。
 
-```bash
-pnpm typecheck
-```
+## 界面定制
 
-## 环境变量配置
+| 文件 | 可调整内容 |
+| --- | --- |
+| [`config/brand.ts`](config/brand.ts) | 站点名称、Logo、favicon、顶栏标识和深浅色主题的主色 |
+| [`config/layout.ts`](config/layout.ts) | 侧栏宽度和全局圆角 |
+| [`config/editor.ts`](config/editor.ts) | Monaco 主题、字体和编辑器选项 |
 
-可参考 `.env.example` 创建本地配置文件；使用默认地址时不需要设置环境变量。
-
-| 变量名 | 说明 | 示例 |
-|--------|------|------|
-| `VITE_API_URL` | 浏览器访问的 API 基础地址，构建时注入；默认 `/api`，健康检查也使用此地址 | `/api` |
-| `DEV_API_ORIGIN` | 可选，Vite 开发代理的后端源地址，不带 `/api` | `http://localhost:8080` |
-
-OIDC 的 authority、Client ID 和回调地址在运行时从后端 `GET /api/login/config` 获取，无需在前端构建时配置。后端配置的回调地址需与当前前端环境匹配。
-
-如果改用独立 API 域名，后端需要允许前端来源发起跨域请求；MCP 地址仍是前端同源的 `/mcp`。`VITE_` 变量会暴露给浏览器，不要放入密钥或令牌。
-
-## 自托管
-
-在仓库根目录执行 `docker build -t config-center-next .`。Go 在 `8080` 上直接从 `/web` 提供静态文件，前端页面回退到 `index.html`。REST API（含 `/api/health`）和 `/mcp` 不走回退，无需 Nginx。
-
-构建镜像时，Vite 会读取 `frontend/` 中与构建模式匹配的环境文件，例如 `.env` 和 `.env.production.local`；`.env.example` 不进入构建。前端环境文件只应包含可公开的配置。
-
-运行镜像仍需现有后端配置和运行环境。将 `OIDC_REDIRECT_URL` 配置为用户实际访问地址加 `/oauth`，并在身份服务注册该回调。
-
-## 前端品牌配置
-
-在项目根目录的 `config/brand.ts` 中修改应用名称、Logo、favicon 和品牌色。图片放在 `public/` 下，配置使用站点根路径，例如 `/branding/logo.svg`。其他前端配置也放在 `config/` 下，并通过 `config/index.ts` 统一导出。修改配置后需要重新构建；更换品牌色时请检查深浅色模式下的对比度。
-
-`branding.primary` 分别控制浅色和深色模式的主色及文字色；默认主色从 `branding.color` 派生，换色后应检查两种模式的文字对比度。`branding.header` 可控制顶部 Logo 和名称的显示、Logo 尺寸及适配方式，适合横版或方形 Logo。代码编辑器的浅色和深色 Monaco 主题位于 `config/editor.ts`。
-
-`config/layout.ts` 可调整侧栏宽度和全局圆角；`config/editor.ts` 中的 `editorOptions` 可调整编辑器字体、字号、自动换行和小地图。保留现有默认值时界面表现不变。
+品牌静态资源放在 `public/` 下，使用站点根路径引用（如 `/branding/logo.svg`）。修改配置后需重新构建。

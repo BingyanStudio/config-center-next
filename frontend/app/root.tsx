@@ -79,7 +79,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, [setOpenSidebar])
 
   useLayoutEffect(() => {
-    if (pathname.includes("/oauth") || pathname.includes("/login")) {
+    if (pathname.replace(/\/+$/, "") === "/oauth") {
       setOpenSidebar(false)
     }
   }, [pathname, setOpenSidebar])
