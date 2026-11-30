@@ -45,16 +45,27 @@ export default function AppSidebar() {
       order,
       allow_external:
         external === "all" ? undefined : external === "true" ? true : false,
-      name: filterText.trim() || undefined,
     }
-  }, [external, filterText, sort])
+  }, [external, sort])
 
   const {
-    data: apps,
+    data: applications,
     isPending,
     isError,
     error,
   } = useApplicationsQueryWithParams(params, { enabled: hasToken })
+
+  const searchTerm = filterText.trim().toLowerCase()
+  const apps = useMemo(
+    () =>
+      searchTerm
+        ? applications?.filter((app) =>
+            app.name.toLowerCase().includes(searchTerm)
+          )
+        : applications,
+    [applications, searchTerm]
+  )
+  const hasFilters = Boolean(searchTerm) || external !== "all"
 
   return (
     <Sidebar
@@ -110,15 +121,13 @@ export default function AppSidebar() {
           <Inbox
             size={72}
             className={
-              filterText.trim() || external !== "all"
+              hasFilters
                 ? "text-muted-foreground"
                 : "text-destructive"
             }
           />
           <p className="text-center text-sm text-muted-foreground">
-            {filterText.trim() || external !== "all"
-              ? "坏，没找到匹配的"
-              : "坏，空空如也"}
+            {hasFilters ? "坏，没找到匹配的" : "坏，空空如也"}
           </p>
         </div>
       ) : null}
