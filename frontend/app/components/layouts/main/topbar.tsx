@@ -1,4 +1,5 @@
 import { Button } from "~/components/ui/button"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import { Ellipsis, PanelLeft, Plus } from "lucide-react"
 import { useState } from "react"
 import { useLocation, useMatches, useNavigate } from "react-router"
@@ -70,35 +71,42 @@ export default function Topbar() {
     <div className="z-50 h-(--topbar-height) w-full border-b border-border bg-background py-0 pr-3 pl-1">
       <div className="flex h-full flex-row items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-0.5">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            aria-label="切换侧栏"
+          <ActionTooltip
+            content={sidebarOpen ? "收起侧栏" : "展开侧栏"}
+            side="bottom"
           >
-            <PanelLeft size={24} />
-          </Button>
-          <Button
-            variant="ghost"
-            title={branding.name}
-            aria-label={branding.name}
-            onClick={() => navigate("/")}
-            className="px-1!"
-          >
-            {branding.header.showLogo ? (
-              <img
-                src={branding.logo}
-                alt=""
-                className="shrink-0"
-                style={{
-                  width: branding.header.logoWidth,
-                  height: branding.header.logoHeight,
-                  objectFit: branding.header.logoFit,
-                }}
-              />
-            ) : null}
-            {branding.header.showName ? <span>{branding.name}</span> : null}
-          </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label={sidebarOpen ? "收起侧栏" : "展开侧栏"}
+              aria-expanded={sidebarOpen}
+            >
+              <PanelLeft size={24} />
+            </Button>
+          </ActionTooltip>
+          <ActionTooltip content="返回首页" side="bottom">
+            <Button
+              variant="ghost"
+              aria-label={branding.name}
+              onClick={() => navigate("/")}
+              className="px-1!"
+            >
+              {branding.header.showLogo ? (
+                <img
+                  src={branding.logo}
+                  alt=""
+                  className="shrink-0"
+                  style={{
+                    width: branding.header.logoWidth,
+                    height: branding.header.logoHeight,
+                    objectFit: branding.header.logoFit,
+                  }}
+                />
+              ) : null}
+              {branding.header.showName ? <span>{branding.name}</span> : null}
+            </Button>
+          </ActionTooltip>
           <div className="hidden md:block">
             <TopbarBreadcrumb />
           </div>
@@ -112,15 +120,16 @@ export default function Topbar() {
                 open={createOpen}
                 onOpenChange={setCreateOpen}
               />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setCreateOpen(true)}
-                aria-label="创建新应用"
-                title="创建新应用"
-              >
-                <Plus size={24} />
-              </Button>
+              <ActionTooltip content="创建新应用" side="bottom">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setCreateOpen(true)}
+                  aria-label="创建新应用"
+                >
+                  <Plus size={24} />
+                </Button>
+              </ActionTooltip>
               {appName && app ? (
                 <AppActionsDropdown
                   key={appName}
@@ -137,12 +146,14 @@ export default function Topbar() {
                 />
               ) : (
                 <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={<Button variant="ghost" size="icon" />}
-                  >
-                    <Ellipsis size={24} />
-                    <span className="sr-only">更多操作</span>
-                  </DropdownMenuTrigger>
+                  <ActionTooltip content="更多操作" side="bottom">
+                    <DropdownMenuTrigger
+                      render={<Button variant="ghost" size="icon" />}
+                    >
+                      <Ellipsis size={24} />
+                      <span className="sr-only">更多操作</span>
+                    </DropdownMenuTrigger>
+                  </ActionTooltip>
                   <DropdownMenuContent
                     align="end"
                     sideOffset={8}

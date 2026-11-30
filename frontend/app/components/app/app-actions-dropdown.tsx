@@ -9,6 +9,7 @@ import AppDialog from "~/components/dialog/dialogs/form/app-dialog"
 import { ConfirmDialog } from "~/components/dialog/confirm-dialog"
 import { VersionDialog } from "~/components/dialog/dialogs/form/version-dialog"
 import { Button } from "~/components/ui/button"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -252,31 +253,42 @@ export function AppActionsDropdown({
         onOpenChange={setEditVersionOpen}
       />
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant={variant === "page" ? "secondary" : "ghost"}
-              size={variant === "sidebar" ? "icon-sm" : "icon"}
-              className={cn(
-                "shrink-0",
-                variant === "sidebar" &&
-                  (sidebarRowSelected
-                    ? "text-primary hover:bg-primary/10 focus-visible:bg-primary/10 aria-expanded:bg-primary/15"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted"),
-                className
-              )}
-              aria-label="应用与版本操作"
-            />
+        <ActionTooltip
+          content="更多操作"
+          side={
+            variant === "sidebar"
+              ? "right"
+              : variant === "topbar"
+                ? "bottom"
+                : "top"
           }
         >
-          {variant === "sidebar" ? (
-            <EllipsisVertical className="size-5" />
-          ) : variant === "topbar" ? (
-            <Ellipsis size={24} />
-          ) : (
-            <Wrench size={24} />
-          )}
-        </DropdownMenuTrigger>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant={variant === "page" ? "secondary" : "ghost"}
+                size={variant === "sidebar" ? "icon-sm" : "icon"}
+                className={cn(
+                  "shrink-0",
+                  variant === "sidebar" &&
+                    (sidebarRowSelected
+                      ? "text-primary hover:bg-primary/10 focus-visible:bg-primary/10 aria-expanded:bg-primary/15"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted"),
+                  className
+                )}
+                aria-label="应用与版本操作"
+              />
+            }
+          >
+            {variant === "sidebar" ? (
+              <EllipsisVertical className="size-5" />
+            ) : variant === "topbar" ? (
+              <Ellipsis size={24} />
+            ) : (
+              <Wrench size={24} />
+            )}
+          </DropdownMenuTrigger>
+        </ActionTooltip>
         <DropdownMenuContent
           align={variant === "sidebar" ? "start" : "end"}
           sideOffset={variant === "topbar" ? 8 : 4}

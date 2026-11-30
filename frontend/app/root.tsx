@@ -26,6 +26,7 @@ import {
   useSidebarStore,
 } from "./store"
 import { cn } from "~/lib/utils"
+import { ActionTooltip, TooltipProvider } from "~/components/ui/tooltip"
 import { useMainScrollRestoration } from "~/hooks/use-main-scroll-restoration"
 import { branding, layout } from "@config"
 
@@ -56,7 +57,9 @@ const LayoutFooter = memo(function LayoutFooter({
 }) {
   return (
     <footer className="mt-8 flex w-full min-w-0 items-center justify-between gap-3 px-4 py-3 text-xs text-muted-foreground">
-      <span title="页面加载时的服务健康检测结果">{healthStatus}</span>
+      <ActionTooltip content="加载时健康状态">
+        <span tabIndex={0}>{healthStatus}</span>
+      </ActionTooltip>
       <FooterClock />
     </footer>
   )
@@ -129,51 +132,53 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body className="flex h-screen flex-col overflow-hidden">
         <QueryClientProvider client={queryClient}>
-          <div
-            data-vaul-drawer-wrapper=""
-            className="flex h-dvh w-full flex-col overflow-hidden bg-background"
-          >
-            <Topbar />
+          <TooltipProvider>
             <div
-              id="app-drawer-mount"
-              className="relative isolate z-0 flex h-[calc(100dvh-var(--topbar-height))] overflow-hidden"
+              data-vaul-drawer-wrapper=""
+              className="flex h-dvh w-full flex-col overflow-hidden bg-background"
             >
+              <Topbar />
               <div
-                className={cn(
-                  "absolute top-0 left-0 z-30 h-full w-(--sidebar-width) shrink-0 overflow-hidden transition-transform duration-300 ease-in-out",
-                  sidebarOpen ? "translate-x-0" : "-translate-x-full",
-                  "md:relative md:left-auto md:z-auto md:translate-x-0 md:transition-[width]",
-                  sidebarOpen ? "md:w-(--sidebar-width)" : "md:w-0"
-                )}
+                id="app-drawer-mount"
+                className="relative isolate z-0 flex h-[calc(100dvh-var(--topbar-height))] overflow-hidden"
               >
                 <div
                   className={cn(
-                    "h-full w-(--sidebar-width) transition-transform duration-300 ease-in-out",
-                    sidebarOpen ? "md:translate-x-0" : "md:-translate-x-full"
+                    "absolute top-0 left-0 z-30 h-full w-(--sidebar-width) shrink-0 overflow-hidden transition-transform duration-300 ease-in-out",
+                    sidebarOpen ? "translate-x-0" : "-translate-x-full",
+                    "md:relative md:left-auto md:z-auto md:translate-x-0 md:transition-[width]",
+                    sidebarOpen ? "md:w-(--sidebar-width)" : "md:w-0"
                   )}
                 >
-                  <AppSidebar />
+                  <div
+                    className={cn(
+                      "h-full w-(--sidebar-width) transition-transform duration-300 ease-in-out",
+                      sidebarOpen ? "md:translate-x-0" : "md:-translate-x-full"
+                    )}
+                  >
+                    <AppSidebar />
+                  </div>
                 </div>
+
+                <main
+                  ref={mainRef}
+                  className={cn(
+                    "h-full w-full min-w-0 overflow-auto transition-transform duration-300 ease-in-out md:translate-x-0",
+                    sidebarOpen
+                      ? "translate-x-(--sidebar-width)"
+                      : "translate-x-0"
+                  )}
+                >
+                  <div className="flex min-h-full flex-col">
+                    <div className="flex-1">{children}</div>
+                    <LayoutFooter healthStatus={healthStatus} />
+                  </div>
+                </main>
+
+                <Toaster />
               </div>
-
-              <main
-                ref={mainRef}
-                className={cn(
-                  "h-full w-full min-w-0 overflow-auto transition-transform duration-300 ease-in-out md:translate-x-0",
-                  sidebarOpen
-                    ? "translate-x-(--sidebar-width)"
-                    : "translate-x-0"
-                )}
-              >
-                <div className="flex min-h-full flex-col">
-                  <div className="flex-1">{children}</div>
-                  <LayoutFooter healthStatus={healthStatus} />
-                </div>
-              </main>
-
-              <Toaster />
             </div>
-          </div>
+          </TooltipProvider>
         </QueryClientProvider>
         <ScrollRestoration />
         <Scripts />

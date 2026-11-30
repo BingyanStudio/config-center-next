@@ -7,12 +7,9 @@ import { toast } from "sonner"
 
 import { ConfirmDialog } from "~/components/dialog/confirm-dialog"
 import { SchemaItemDialog } from "~/components/dialog/dialogs/form/schema-item-dialog"
-import {
-  PageRoot,
-  PageBar,
-  TableFrame,
-} from "~/components/layouts"
+import { PageRoot, PageBar, TableFrame } from "~/components/layouts"
 import { Button } from "~/components/ui/button"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import { DropdownMenuItem } from "~/components/ui/dropdown-menu"
 import { DataTable, type DataTableColumnDef } from "~/components/ui/data-table"
 import { Spinner } from "~/components/ui/spinner"
@@ -155,15 +152,21 @@ export default function AppSchemasPage() {
         }
         right={
           <>
-            <Button
-              type="button"
-              variant="secondary"
-              size="icon"
-              disabled={!appName}
-              onClick={() => setCreateOpen(true)}
+            <ActionTooltip
+              content={appName ? "新增 Schema" : "应用未加载"}
             >
-              <Plus />
-            </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="icon"
+                disabled={!appName}
+                focusableWhenDisabled={!appName}
+                aria-label="新增 Schema"
+                onClick={() => setCreateOpen(true)}
+              >
+                <Plus />
+              </Button>
+            </ActionTooltip>
           </>
         }
       />

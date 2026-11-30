@@ -4,6 +4,7 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "~/lib/utils"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import { Button } from "~/components/ui/button"
 import { X } from "lucide-react"
 import { dialogOverlayStyles, dialogTitleStyles } from "./styles"
@@ -31,10 +32,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      className={cn(
-          dialogOverlayStyles,
-          className
-        )}
+      className={cn(dialogOverlayStyles, className)}
       {...props}
     />
   )
@@ -67,19 +65,21 @@ function DialogContent({
           >
             {children}
             {showCloseButton && (
-              <DialogPrimitive.Close
-                data-slot="dialog-close"
-                render={
-                  <Button
-                    variant="ghost"
-                    className="absolute top-2 right-2 text-muted-foreground hover:text-foreground"
-                    size="icon-sm"
-                  />
-                }
-              >
-                <X />
-                <span className="sr-only">Close</span>
-              </DialogPrimitive.Close>
+              <ActionTooltip content="关闭弹窗" side="left">
+                <DialogPrimitive.Close
+                  data-slot="dialog-close"
+                  render={
+                    <Button
+                      variant="ghost"
+                      className="absolute top-2 right-2 text-muted-foreground hover:text-foreground"
+                      size="icon-sm"
+                    />
+                  }
+                >
+                  <X />
+                  <span className="sr-only">关闭弹窗</span>
+                </DialogPrimitive.Close>
+              </ActionTooltip>
             )}
           </DialogPrimitive.Popup>
         </div>
@@ -92,7 +92,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2.5 mb-2", className)}
+      className={cn("mb-2 flex flex-col gap-2.5", className)}
       {...props}
     />
   )
@@ -129,10 +129,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn(
-        dialogTitleStyles,
-        className
-      )}
+      className={cn(dialogTitleStyles, className)}
       {...props}
     />
   )

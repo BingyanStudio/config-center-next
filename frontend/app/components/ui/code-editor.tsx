@@ -7,6 +7,7 @@ import { createPortal } from "react-dom"
 import { darkEditorTheme, lightEditorTheme, editorOptions } from "@config"
 
 import { Button } from "~/components/ui/button"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import { cn } from "~/lib/utils"
 
 const Editor = lazy(() => import("./monaco.client"))
@@ -79,41 +80,47 @@ export function CodeEditor({
   }, [isFullscreen])
 
   const formatButton = (
-    <Button
-      type="button"
-      size="icon-sm"
-      variant="outline"
-      className={cn(
-        "z-10",
-        isFullscreen
-          ? "h-8 w-8 border-border/70 bg-background/80 backdrop-blur-sm hover:bg-accent"
-          : "absolute top-2 right-10"
-      )}
-      onClick={handleFormat}
-      disabled={disabled}
-      title="格式化文档 (Shift+Alt+F)"
+    <ActionTooltip
+      content={disabled ? "只读模式" : "格式化（Shift+Alt+F）"}
     >
-      <AlignLeft />
-    </Button>
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="outline"
+        className={cn(
+          "z-10",
+          isFullscreen
+            ? "h-8 w-8 border-border/70 bg-background/80 backdrop-blur-sm hover:bg-accent"
+            : "absolute top-2 right-10"
+        )}
+        onClick={handleFormat}
+        disabled={disabled}
+        focusableWhenDisabled={disabled}
+        aria-label="格式化文档"
+      >
+        <AlignLeft />
+      </Button>
+    </ActionTooltip>
   )
 
   const toggleButton = (
-    <Button
-      type="button"
-      size="icon-sm"
-      variant="outline"
-      className={cn(
-        "z-10",
-        isFullscreen
-          ? "h-8 w-8 border-border/70 bg-background/80 backdrop-blur-sm hover:bg-accent"
-          : "absolute top-2 right-2"
-      )}
-      onClick={() => setIsFullscreen((v) => !v)}
-      title={isFullscreen ? "退出全屏 (Esc)" : "全屏编辑"}
-      aria-label={isFullscreen ? "退出全屏编辑" : "全屏编辑"}
-    >
-      {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-    </Button>
+    <ActionTooltip content={isFullscreen ? "退出全屏（Esc）" : "全屏编辑"}>
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="outline"
+        className={cn(
+          "z-10",
+          isFullscreen
+            ? "h-8 w-8 border-border/70 bg-background/80 backdrop-blur-sm hover:bg-accent"
+            : "absolute top-2 right-2"
+        )}
+        onClick={() => setIsFullscreen((v) => !v)}
+        aria-label={isFullscreen ? "退出全屏编辑" : "全屏编辑"}
+      >
+        {isFullscreen ? <Minimize2 /> : <Maximize2 />}
+      </Button>
+    </ActionTooltip>
   )
 
   const editorHeight = isFullscreen ? "calc(100dvh - 8rem)" : height

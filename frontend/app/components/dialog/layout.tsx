@@ -33,6 +33,7 @@ import {
 import { Spinner } from "~/components/ui/spinner"
 import { useLockedMediaQuery, useMediaQuery } from "~/hooks/use-media-query"
 import { cn } from "~/lib/utils"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import { formatApiErrorMessage } from "~/lib/errors/api"
 
 export const FORM_DIALOG_DESKTOP_MEDIA = "(min-width: 768px)"
@@ -188,17 +189,19 @@ export function PreviewDialogLayout({
   return (
     <Drawer open={open} onOpenChange={onOpenChange} {...vaulDrawerProps}>
       <DrawerContent className={cn(drawerChromeClassName)}>
-        <DrawerClose asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className={drawerCloseButtonClassName}
-          >
-            <X />
-            <span className="sr-only">关闭</span>
-          </Button>
-        </DrawerClose>
+        <ActionTooltip content="关闭弹窗" side="left">
+          <DrawerClose asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className={drawerCloseButtonClassName}
+            >
+              <X />
+              <span className="sr-only">关闭</span>
+            </Button>
+          </DrawerClose>
+        </ActionTooltip>
         <DrawerHeader className={drawerHeaderShellClassName}>
           <DrawerTitle className={cn("font-heading", titleClassName)}>
             {title}
@@ -411,17 +414,19 @@ export function FormDialogContent({
 
   return (
     <DrawerContent className={cn(drawerChromeClassName, className)}>
-      <DrawerClose asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className={drawerCloseButtonClassName}
-        >
-          <X />
-          <span className="sr-only">关闭</span>
-        </Button>
-      </DrawerClose>
+      <ActionTooltip content="关闭弹窗" side="left">
+        <DrawerClose asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className={drawerCloseButtonClassName}
+          >
+            <X />
+            <span className="sr-only">关闭</span>
+          </Button>
+        </DrawerClose>
+      </ActionTooltip>
       <DrawerHeader className={drawerHeaderShellClassName}>
         <DrawerTitle>{title}</DrawerTitle>
         {description != null ? (

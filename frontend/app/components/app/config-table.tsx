@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 
 import { DataTable, type DataTableColumnDef } from "~/components/ui/data-table"
 import { Button } from "~/components/ui/button"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import { DropdownMenuItem } from "~/components/ui/dropdown-menu"
 import { TableRowActions } from "~/components/ui/table-row-actions"
 import { SchemaPreviewDialog } from "~/components/dialog/dialogs/readonly/schema-preview-dialog"
@@ -71,18 +72,19 @@ export function ConfigItemsDataTable({
           }
           if (appName) {
             return (
-              <Button
-                type="button"
-                variant="link"
-                className="max-w-56 min-w-32 justify-start px-0 text-left text-sm wrap-break-word whitespace-normal text-primary underline-offset-4 hover:underline"
-                title="查看 Schema 定义"
-                onClick={() => {
-                  setPreviewSchemaName(String(sn))
-                  setPreviewSchemaOpen(true)
-                }}
-              >
-                {sn}
-              </Button>
+              <ActionTooltip content="查看 Schema">
+                <Button
+                  type="button"
+                  variant="link"
+                  className="max-w-56 min-w-32 justify-start px-0 text-left text-sm wrap-break-word whitespace-normal text-primary underline-offset-4 hover:underline"
+                  onClick={() => {
+                    setPreviewSchemaName(String(sn))
+                    setPreviewSchemaOpen(true)
+                  }}
+                >
+                  {sn}
+                </Button>
+              </ActionTooltip>
             )
           }
           return (

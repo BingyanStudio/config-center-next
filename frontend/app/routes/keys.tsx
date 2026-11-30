@@ -7,6 +7,7 @@ import { ConfirmDialog } from "~/components/dialog/confirm-dialog"
 import { CreateApiKeyDialog } from "~/components/dialog/dialogs/form/create-api-key-dialog"
 import { TableFrame } from "~/components/layouts"
 import { Button } from "~/components/ui/button"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import { TableLoadingRows } from "~/components/ui/data-table"
 import {
   Table,
@@ -103,13 +104,15 @@ export default function KeysPage() {
                   {mcpUrl}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void copyMcpUrl()}
-                  >
-                    复制
-                  </Button>
+                  <ActionTooltip content="复制 MCP 地址">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void copyMcpUrl()}
+                    >
+                      复制
+                    </Button>
+                  </ActionTooltip>
                 </TableCell>
               </TableRow>
             </TableBody>

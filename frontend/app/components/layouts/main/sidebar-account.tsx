@@ -4,6 +4,7 @@ import { useNavigate } from "react-router"
 import { AppDialog } from "~/components/dialog"
 import { SessionDialog } from "~/components/dialog/dialogs/readonly/session-dialog"
 import { Button } from "~/components/ui/button"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,22 +39,25 @@ export function SidebarAccount() {
       />
       <SessionDialog open={sessionOpen} onOpenChange={setSessionOpen} />
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              className="h-7.5 w-full justify-start gap-2 px-1.5"
-            />
-          }
-        >
-          <span
-            aria-hidden="true"
-            className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-muted text-xs font-medium text-foreground"
+        <ActionTooltip content="账户与会话" side="right">
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                aria-label={`${nickname} · 账户与会话`}
+                className="h-7.5 w-full justify-start gap-2 px-1.5"
+              />
+            }
           >
-            {initial}
-          </span>
-          <span className="min-w-0 truncate text-left">{nickname}</span>
-        </DropdownMenuTrigger>
+            <span
+              aria-hidden="true"
+              className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-muted text-xs font-medium text-foreground"
+            >
+              {initial}
+            </span>
+            <span className="min-w-0 truncate text-left">{nickname}</span>
+          </DropdownMenuTrigger>
+        </ActionTooltip>
         <DropdownMenuContent side="top" align="start" sideOffset={10}>
           <div className="flex min-w-0 items-center gap-2 px-2 py-1">
             <span

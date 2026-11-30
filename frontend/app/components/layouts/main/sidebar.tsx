@@ -1,6 +1,7 @@
 import { cn } from "~/lib/utils"
 import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
+import { ActionTooltip } from "~/components/ui/tooltip"
 import { ListFilter, X } from "lucide-react"
 import { useState } from "react"
 import {
@@ -75,18 +76,21 @@ export function Sidebar({
             <div className="min-w-0 flex-1">
               <DropdownMenu>
                 <div className="relative">
-                  <DropdownMenuTrigger>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon-sm"
-                      className="absolute top-1/2 left-0.5 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground"
-                      aria-label="筛选与排序"
-                      title="筛选与排序"
+                  <ActionTooltip content="筛选与排序">
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="icon-sm"
+                          className="absolute top-1/2 left-0.5 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground"
+                          aria-label="筛选与排序"
+                        />
+                      }
                     >
-                      <ListFilter className="size-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
+                      <ListFilter />
+                    </DropdownMenuTrigger>
+                  </ActionTooltip>
                   <Input
                     placeholder="筛选应用"
                     className="h-7.5 pl-8.5 text-sm"
@@ -175,39 +179,46 @@ export function Sidebar({
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-7.5"
-              aria-label="关闭筛选"
-              onClick={() => setFilterOpen(false)}
-            >
-              <X />
-            </Button>
+            <ActionTooltip content="收起筛选（Esc）">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7.5"
+                aria-label="关闭筛选"
+                onClick={() => setFilterOpen(false)}
+              >
+                <X />
+              </Button>
+            </ActionTooltip>
           </>
         ) : (
           <>
             <div className="min-w-0 flex-1">{footer}</div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={
-                hasActiveFilters ? "打开筛选（筛选条件已启用）" : "打开筛选"
+            <ActionTooltip
+              content={
+                hasActiveFilters ? "筛选应用（已启用）" : "筛选应用"
               }
-              title="筛选应用"
-              onClick={() => setFilterOpen(true)}
-              className="relative size-7.5"
             >
-              <ListFilter />
-              {hasActiveFilters ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 right-1 size-1.5 rounded-full bg-primary"
-                />
-              ) : null}
-            </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={
+                  hasActiveFilters ? "打开筛选（筛选条件已启用）" : "打开筛选"
+                }
+                onClick={() => setFilterOpen(true)}
+                className="relative size-7.5"
+              >
+                <ListFilter />
+                {hasActiveFilters ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1 right-1 size-1.5 rounded-full bg-primary"
+                  />
+                ) : null}
+              </Button>
+            </ActionTooltip>
           </>
         )}
       </div>
